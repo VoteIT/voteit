@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.9.0 (2026-12-02)
+
+- **Meeting activity per year**: `MeetingStats.yearly_activity` counts log entries per year, kept after
+  `archive_auditlog` deletes them.
+- Other changes related to voteit_org, so this release was mostly for those changes.
+
 ## 1.8.0 (2026-11-26)
 
 - **Duplicate accounts at login**: An id proxy login that reaches several accounts now pauses and lets the person pick
