@@ -304,6 +304,23 @@ class ArchiveAuditlogTests(TestCase):
         self.assertEqual(stats.title, "Jane Doe")
         self.assertEqual(stats.first_activity, JAN)
         self.assertEqual(stats.last_activity, FEB)
+        self.assertEqual(stats.yearly_activity, {"2024": 5})
+
+    def test_yearly_activity_kept_after_delete(self, _now):
+        self.give_role(500, self.outsider.pk, 999, JAN)
+        self.give_role(501, self.participant.pk, 999, datetime(2025, 1, 2, tzinfo=UTC))
+        self.run_command()
+        self.assertEqual(
+            MeetingStats.objects.get(meeting_id=999).yearly_activity,
+            {"2024": 2, "2025": 2},
+        )
+        # 2024 is gone from the log, a later year still counts up.
+        self.give_role(502, self.moderator.pk, 999, RECENT)
+        self.run_command("--keep-entries", "--months", "0")
+        self.assertEqual(
+            MeetingStats.objects.get(meeting_id=999).yearly_activity,
+            {"2024": 2, "2025": 2, "2026": 2},
+        )
 
     def test_meeting_stats_include_current_roles(self, _now):
         # The fixture gives two users "pa" without logging it.
