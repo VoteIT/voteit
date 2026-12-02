@@ -23,6 +23,7 @@ from django.core.files import File
 from django.core.files.storage import storages
 from django.db import models
 from django.db import transaction
+from django.db.models.functions import ExtractYear
 from django.db.models.functions import TruncMonth
 from django.utils import timezone
 from voteit.messaging.models import Connection
@@ -354,6 +355,25 @@ def meeting_titles(meeting_ids: set[int]) -> dict[int, str]:
     return titles
 
 
+def meeting_yearly_activity(meeting_ids: set[int]) -> dict[int, dict[str, int]]:
+    """Remaining log entries per meeting and year. Keys are strings, as in JSON."""
+    found = {m: {} for m in meeting_ids}
+    if not meeting_ids:
+        return found
+    for meeting, year, count in (
+        LogEntry.objects.filter(additional_data__m__in=meeting_ids)
+        .values(
+            meeting=models.F("additional_data__m"),
+            year=ExtractYear("timestamp", tzinfo=UTC),
+        )
+        .annotate(count=models.Count("pk"))
+        .values_list("meeting", "year", "count")
+    ):
+        if (meeting_id := parse_int(meeting)) in found:
+            found[meeting_id][str(year)] = count
+    return found
+
+
 def update_meeting_stats(meeting_orgs: dict[int, int]) -> int:
     """
     Computed from every remaining entry of each meeting. If earlier entries were
@@ -370,6 +390,7 @@ def update_meeting_stats(meeting_orgs: dict[int, int]) -> int:
     polls = meeting_polls(meeting_ids)
     voters = meeting_voters(polls)
     titles = meeting_titles(meeting_ids)
+    activity = meeting_yearly_activity(meeting_ids)
     existing = MeetingStats.objects.in_bulk(meeting_ids, field_name="meeting_id")
     for meeting_id, org_id in meeting_orgs.items():
         if (span := spans.get(meeting_id)) is None:
@@ -387,6 +408,7 @@ def update_meeting_stats(meeting_orgs: dict[int, int]) -> int:
                 title=title,
                 first_activity=span["first"],
                 last_activity=span["last"],
+                yearly_activity=activity[meeting_id],
                 **values,
             )
             continue
@@ -394,6 +416,14 @@ def update_meeting_stats(meeting_orgs: dict[int, int]) -> int:
         complete = span["first"] <= stats.first_activity
         for key, value in values.items():
             setattr(stats, key, value if complete else max(getattr(stats, key), value))
+        years = activity[meeting_id]
+        if not complete:
+            # Years are in the past once their entries get deleted, so max is the total.
+            years = {
+                y: max(n, stats.yearly_activity.get(y, 0))
+                for y, n in (stats.yearly_activity | years).items()
+            }
+        stats.yearly_activity = years
         stats.first_activity = min(stats.first_activity, span["first"])
         stats.last_activity = max(stats.last_activity, span["last"])
         stats.title = title or stats.title

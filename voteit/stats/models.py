@@ -160,6 +160,12 @@ class MeetingStats(models.Model):
     )
     unique_voters: int = models.IntegerField(default=0, verbose_name="Unique voters")
     poll_count: int = models.IntegerField(default=0)
+    yearly_activity: dict = models.JSONField(
+        default=dict,
+        blank=True,
+        verbose_name="Logged actions per year",
+        help_text='Like {"2025": 1200}, kept since the entries get deleted.',
+    )
     updated: datetime = models.DateTimeField(auto_now=True)
 
     class Meta:
