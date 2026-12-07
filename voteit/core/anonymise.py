@@ -216,3 +216,46 @@ def blank_mentions(user) -> int:
         if new_changes != changes:
             LogEntry.objects.filter(pk=pk).update(changes=new_changes)
     return count
+
+
+def replace_hashtags(html: str, mapping: dict[str, str]) -> str:
+    """
+    Rename #hashtags in a body. Quill stores the tag as data-id, data-value
+    and the visible text. Only exact tags in mapping change.
+
+    >>> from voteit.core.testing import mk_hashtag
+    >>> html = "<p>" + mk_hashtag("eva-1") + " not " + mk_hashtag("eva-10") + "</p>"
+    >>> result = replace_hashtags(html, {"eva-1": "removed-user-12-1"})
+    >>> result.count("removed-user-12-1")
+    3
+    >>> 'data-id="eva-10" data-index="0" data-value="eva-10"' in result
+    True
+    >>> ">eva-1<" in result or "eva-1\\n" in result
+    False
+
+    Text around them is kept as written
+    >>> replace_hashtags("<p>Fråga " + mk_hashtag("eva-1") + " &amp; mig<br></p>", {"eva-1": "x-1"})
+    '<p>Fråga \\n<span class="mention" data-denotation-char="#" data-id="x-1" data-index="0" data-value="x-1">\\n<span contenteditable="false"><span class="ql-mention-denotation-char">#</span>x-1</span></span>\\n &amp; mig<br></p>'
+
+    @mentions with the same id are left alone
+    >>> from voteit.core.testing import mk_usertag
+    >>> html = mk_usertag("eva-1", any=True)
+    >>> replace_hashtags(html, {"eva-1": "x-1"}) == html
+    True
+    """
+    if not any(f'data-id="{old}"' in html for old in mapping):
+        return html
+    soup = BeautifulSoup(html, "html.parser")
+    found = False
+    for tag in soup.find_all("span", attrs={"data-denotation-char": "#"}):
+        new = mapping.get(tag.get("data-id"))
+        if new is None:
+            continue
+        found = True
+        old = tag["data-id"]
+        tag["data-id"] = new
+        tag["data-value"] = new
+        for text in tag.find_all(string=True):
+            if text.strip() == old:
+                text.replace_with(text.replace(old, new))
+    return soup.decode(formatter=_FORMATTER) if found else html
