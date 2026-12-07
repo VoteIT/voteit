@@ -167,6 +167,12 @@ identifies the person:
 - Login methods are deleted. They hold the provider's uid, tokens and verified
   addresses, and would otherwise lead a new login back to this row.
 - After commit, tracked sessions end and sockets close with `LOGGED_OUT_EVERYWHERE`.
+- `blank_mentions` empties @mentions of them and sets their `data-value` to `REMOVED_MENTION`
+  (`:removed:`, which can't be a userid): in every `BaseContent` body, and in the bodies
+  auditlog keeps in `changes`. Quill stores the name in the body. The frontend shows its own
+  translated label for such mentions (CSS in `App.vue`). Written with `update()`, so no new log entry
+  holds the old body, `modified` stays and nothing is pushed: open clients see it after a reload.
+  Also run by a `pre_delete` receiver on `User`, since a deleted user's mentions keep the name too.
 
 Auditlog entries are kept, but `blank_actor_details` clears `actor_email` and
 `remote_addr` on every entry the user made. A `pre_delete` receiver on `User` does the

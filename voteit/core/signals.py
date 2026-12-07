@@ -40,6 +40,7 @@ def deferred_register_model(sender: Model, **kw):
 def post_init_registrations():
     User = get_user_model()
     from voteit.core.anonymise import blank_actor_details
+    from voteit.core.anonymise import blank_mentions
     from voteit.core.messages.user import InvalidateUserCache
     from voteit.organisation.channels import OrganisationChannel
 
@@ -58,6 +59,10 @@ def post_init_registrations():
         # Before the delete sets LogEntry.actor to null, after that the
         # entries can't be found.
         blank_actor_details(instance.pk)
+
+    @receiver(pre_delete, sender=User)
+    def blank_mentions_on_delete(*, instance: User, **kwargs):
+        blank_mentions(instance)
 
 
 @receiver(user_logged_in)

@@ -10,8 +10,13 @@ from __future__ import annotations
 
 from logging import getLogger
 
+from bs4 import BeautifulSoup
+from bs4.dammit import EntitySubstitution
+from bs4.formatter import HTMLFormatter
+from django.apps import apps
 from django.db import models
 from django.db import transaction
+from django.db.models.functions import Cast
 from django.utils.timezone import now
 
 from voteit.core.sessions import end_user_access
@@ -32,6 +37,7 @@ def anonymise_user(user) -> None:
     from voteit.poll.statemachines import PollStateMachine
 
     image_name = user.image.name if user.image else None
+    blank_mentions(user)
     user.first_name = ""
     user.last_name = ""
     user.email = ""
@@ -88,3 +94,104 @@ def blank_actor_details(user_pk: int) -> int:
         )
         .update(actor_email=None, remote_addr=None)
     )
+
+
+#: data-value of a mention of a removed user. Can't be a userid, so the
+#: frontend can tell it apart and show its own label.
+REMOVED_MENTION = ":removed:"
+
+
+# Written like the cleaners write it: <br> and no entities for non-ASCII text
+_FORMATTER = HTMLFormatter(
+    entity_substitution=EntitySubstitution.substitute_xml,
+    void_element_close_prefix=None,
+)
+
+
+def replace_mentions(html: str, user_pk: int) -> str:
+    """
+    Blank the name in @mentions of the user. Quill stores it in the body, both
+    as data-value and as the visible text.
+
+    >>> from voteit.core.testing import mk_usertag
+    >>> html = "<p>Hi " + mk_usertag(5) + " and " + mk_usertag(6, name="Joe") + "</p>"
+    >>> result = replace_mentions(html, 5)
+    >>> "Jane Doe" in result
+    False
+    >>> '<span class="mention" data-denotation-char="@" data-id="5" data-index="0" data-value=":removed:"></span>' in result
+    True
+    >>> "Joe" in result
+    True
+
+    Text around them is kept as written
+    >>> replace_mentions("<p>Fråga " + mk_usertag(5) + " &amp; mig<br></p>", 5)
+    '<p>Fråga \\n<span class="mention" data-denotation-char="@" data-id="5" data-index="0" data-value=":removed:"></span>\\n &amp; mig<br></p>'
+
+    Other mentions and hashtags with the same id are left alone
+    >>> from voteit.core.testing import mk_hashtag
+    >>> html = mk_usertag(6) + mk_hashtag("5")
+    >>> replace_mentions(html, 5) == html
+    True
+    """
+    if f'data-id="{user_pk}"' not in html:
+        return html
+    soup = BeautifulSoup(html, "html.parser")
+    found = False
+    for tag in soup.find_all(
+        "span", attrs={"data-denotation-char": "@", "data-id": str(user_pk)}
+    ):
+        found = True
+        tag["data-value"] = REMOVED_MENTION
+        tag.clear()
+    return soup.decode(formatter=_FORMATTER) if found else html
+
+
+def _content_models():
+    from voteit.core.models import BaseContent
+
+    for model in apps.get_models():
+        # Multi-table children share their parent's body
+        if (
+            issubclass(model, BaseContent)
+            and model._meta.get_field("body").model is model
+        ):
+            yield model
+
+
+def blank_mentions(user) -> int:
+    """
+    Blank the user's name in @mentions, in content bodies and in the
+    auditlog's copies of them. Written with update(), so no new log entry
+    keeps the old body. Also run on every user delete, see signals.py.
+    """
+    from auditlog.models import LogEntry
+
+    count = 0
+    for model in _content_models():
+        rows = model._base_manager.filter(
+            body__contains=f'data-id="{user.pk}"'
+        ).values_list("pk", "body")
+        for pk, body in rows:
+            new_body = replace_mentions(body, user.pk)
+            if new_body != body:
+                model._base_manager.filter(pk=pk).update(body=new_body)
+                count += 1
+    # Bodies in changes are JSON strings, so their quotes are escaped
+    entries = (
+        LogEntry.objects.annotate(changes_str=Cast("changes", models.TextField()))
+        .filter(changes_str__contains=f'data-id=\\"{user.pk}\\"')
+        .values_list("pk", "changes")
+    )
+    for pk, changes in entries:
+        new_changes = {
+            field: [
+                replace_mentions(v, user.pk) if isinstance(v, str) else v
+                for v in values
+            ]
+            if isinstance(values, list)
+            else values
+            for field, values in changes.items()
+        }
+        if new_changes != changes:
+            LogEntry.objects.filter(pk=pk).update(changes=new_changes)
+    return count

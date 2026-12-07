@@ -9,6 +9,9 @@ from django.test import TestCase
 from django.test import override_settings
 
 from voteit.core.anonymise import anonymise_user
+from voteit.core.anonymise import REMOVED_MENTION
+from voteit.core.testing import mk_usertag
+from voteit.discussion.models import DiscussionPost
 from voteit.invites.models import MeetingInvite
 from voteit.meeting.models import Meeting
 from voteit.poll.models import ElectoralRegister
@@ -151,3 +154,63 @@ class AnonymiseUserTests(TestCase):
             self._run()
         self.assertFalse(Vote.objects.filter(user=self.user).exists())
         publish.assert_called_once_with(ongoing.pk)
+
+
+class RemovedUserMentionsAndExportsTests(TestCase):
+    fixtures = ["meeting_test_fixture"]
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.meeting = Meeting.objects.get(pk=1)
+        cls.user = User.objects.get(username="moderator")
+        cls.other = User.objects.get(username="participant")
+        cls.ai = cls.meeting.agenda_items.create(title="AI")
+
+    def _mk_post(self):
+        body = f"<p>Ask {mk_usertag(self.user, name='Mod Erator')} or {mk_usertag(self.other, name='Par Ticipant')}</p>"
+        return DiscussionPost.objects.create(
+            agenda_item=self.ai, author=self.other, body=body
+        )
+
+    def _anonymise(self, user=None):
+        with (
+            patch("voteit.core.sessions.end_tracked_sessions"),
+            patch("voteit.messaging.close.close_user_connections"),
+            self.captureOnCommitCallbacks(execute=True),
+        ):
+            anonymise_user(user or self.user)
+
+    def test_replaces_name_in_mentions(self):
+        post = self._mk_post()
+        modified = post.modified
+        self._anonymise()
+        post.refresh_from_db()
+        self.assertNotIn("Mod Erator", post.body)
+        self.assertIn("Par Ticipant", post.body)
+        self.assertIn(f'data-id="{self.user.pk}"', post.body)
+        self.assertIn(f'data-value="{REMOVED_MENTION}"', post.body)
+        self.assertEqual(modified, post.modified)
+
+    def test_replaces_name_in_auditlog_copies(self):
+        post = self._mk_post()
+        entries = LogEntry.objects.get_for_object(post)
+        self.assertTrue(entries.exists())
+        count = entries.count()
+        self._anonymise()
+        self.assertEqual(count, entries.count())
+        for entry in entries:
+            self.assertNotIn("Mod Erator", str(entry.changes))
+            self.assertIn("Par Ticipant", str(entry.changes))
+
+    def test_replaces_name_in_mentions_on_delete(self):
+        user = User.objects.create(username="leaving", organisation_id=1)
+        body = mk_usertag(user, name="Lee Ving")
+        post = DiscussionPost.objects.create(
+            agenda_item=self.ai, author=self.other, body=body
+        )
+        user.delete()
+        post.refresh_from_db()
+        self.assertNotIn("Lee Ving", post.body)
+        self.assertNotIn(
+            "Lee Ving", str(LogEntry.objects.get_for_object(post)[0].changes)
+        )
