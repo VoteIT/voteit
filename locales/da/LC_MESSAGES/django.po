@@ -1009,3 +1009,8 @@ msgstr "Inaktivér"
 #: speaker/statemachines.py:42
 msgid "Stop current speaker first"
 msgstr "Stop den nuværende taler først"
+
+#: core/anonymise.py
+#, python-format
+msgid "Removed user (%(pk)s)"
+msgstr "Fjernet bruger (%(pk)s)"

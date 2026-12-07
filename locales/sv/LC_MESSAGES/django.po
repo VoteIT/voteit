@@ -1007,6 +1007,11 @@ msgstr "Inaktivera"
 msgid "Stop current speaker first"
 msgstr "Stoppa pågående talare först"
 
+#: core/anonymise.py
+#, python-format
+msgid "Removed user (%(pk)s)"
+msgstr "Borttagen användare (%(pk)s)"
+
 #, fuzzy
 #~ msgid "If that was you, there is nothing to do."
 #~ msgstr "Om det var du behöver du inte göra något."

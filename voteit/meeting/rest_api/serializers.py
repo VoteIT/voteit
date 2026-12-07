@@ -11,6 +11,8 @@ from rest_framework import serializers
 from rest_framework.exceptions import ValidationError
 from rest_framework.validators import UniqueTogetherValidator
 
+from voteit.core.anonymise import removed_user_label
+from voteit.core.anonymise import removed_userid
 from voteit.core.rest_api.fields import RolesField
 from voteit.core.rest_api.fields import SameOrgUserField
 from voteit.core.rest_api.serializers import BaseModelSerializer
@@ -605,14 +607,24 @@ class MeetingGroupExportSerializer(serializers.ModelSerializer):
 
 
 class ParticipantExportSerializer(serializers.ModelSerializer):
-    first_name = serializers.CharField()
+    first_name = serializers.SerializerMethodField()
     last_name = serializers.CharField()
     email = serializers.CharField()
-    userid = serializers.CharField()
+    userid = serializers.SerializerMethodField()
     moderator = serializers.SerializerMethodField()
     potential_voter = serializers.SerializerMethodField()
     discusser = serializers.SerializerMethodField()
     proposer = serializers.SerializerMethodField()
+
+    def get_first_name(self, roles: MeetingRoles) -> str:
+        if roles.anonymised:
+            return removed_user_label(roles.user_id)
+        return roles.first_name
+
+    def get_userid(self, roles: MeetingRoles) -> str | None:
+        if roles.anonymised:
+            return removed_userid(roles.user_id)
+        return roles.userid
 
     def get_moderator(self, roles: MeetingRoles) -> bool:
         return ROLE_MODERATOR in roles.assigned

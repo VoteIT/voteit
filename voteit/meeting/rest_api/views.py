@@ -465,6 +465,7 @@ class ExportParticipantsViewSet(viewsets.GenericViewSet):
             last_name=F("user__last_name"),
             email=F("user__email"),
             userid=F("user__userid"),
+            anonymised=F("user__anonymised"),
         )
 
     @action(

@@ -17,7 +17,9 @@ from django.apps import apps
 from django.db import models
 from django.db import transaction
 from django.db.models.functions import Cast
+from django.utils.text import slugify
 from django.utils.timezone import now
+from django.utils.translation import gettext
 
 from voteit.core.sessions import end_user_access
 
@@ -94,6 +96,25 @@ def blank_actor_details(user_pk: int) -> int:
         )
         .update(actor_email=None, remote_addr=None)
     )
+
+
+def removed_user_label(pk: int) -> str:
+    """Shown in place of an anonymised user's name, in the active language."""
+    return gettext("Removed user (%(pk)s)") % {"pk": pk}
+
+
+def removed_userid(pk: int) -> str:
+    """
+    Shown in place of an anonymised user's userid: the label, slugified.
+
+    >>> removed_userid(12)
+    'removed-user-12'
+    >>> from django.utils import translation
+    >>> with translation.override("sv"):
+    ...     removed_userid(12)
+    'borttagen-anvandare-12'
+    """
+    return slugify(removed_user_label(pk))
 
 
 #: data-value of a mention of a removed user. Can't be a userid, so the

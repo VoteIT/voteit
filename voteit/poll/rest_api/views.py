@@ -18,6 +18,8 @@ from rest_framework.viewsets import ModelViewSet
 from rest_framework.viewsets import ReadOnlyModelViewSet
 from rest_framework.viewsets import ViewSet
 
+from voteit.core.anonymise import removed_user_label
+from voteit.core.anonymise import removed_userid
 from voteit.core.rest_api import router
 from voteit.core.rest_api.mixins import StateMachineMixin
 from voteit.core.rest_api.mixins import VerboseAutoPermissionViewSetMixin
@@ -261,10 +263,12 @@ class ExportERViewSet(viewsets.GenericViewSet):
         users = User.objects.filter(pk__in=voter_data.keys()).order_by("first_name")
         return [
             {
-                "first_name": u.first_name,
+                "first_name": removed_user_label(u.pk)
+                if u.anonymised
+                else u.first_name,
                 "last_name": u.last_name,
                 "email": u.email,
-                "userid": u.userid,
+                "userid": removed_userid(u.pk) if u.anonymised else u.userid,
                 "weight": voter_data[str(u.pk)],
             }
             for u in users

@@ -9,6 +9,8 @@ from rest_framework import serializers
 from rest_framework import exceptions
 from rest_framework.exceptions import ValidationError
 
+from voteit.core.anonymise import removed_user_label
+from voteit.core.anonymise import removed_userid
 from voteit.core.rest_api.fields import RolesField
 from voteit.core.rest_api.fields import SameOrgUserField
 from voteit.core.rest_api.serializers import PydanticFieldSerializer
@@ -252,16 +254,26 @@ class SpeakerListSystemSerializer(CreateSpeakerListSystemSerializer):
 
 
 class SpeakerExportSerializer(serializers.ModelSerializer):
-    first_name = serializers.CharField(source="user.first_name")
+    first_name = serializers.SerializerMethodField()
     last_name = serializers.CharField(source="user.last_name")
     email = serializers.CharField(source="user.email")
-    userid = serializers.CharField(source="user.userid")
+    userid = serializers.SerializerMethodField()
     agenda_item = serializers.SerializerMethodField()
     speaker_list = serializers.CharField(source="speaker_list.title")
 
     class Meta:
         model = Speaker
         exclude = ("id", "user")
+
+    def get_first_name(self, obj) -> str:
+        if obj.user.anonymised:
+            return removed_user_label(obj.user_id)
+        return obj.user.first_name
+
+    def get_userid(self, obj) -> str | None:
+        if obj.user.anonymised:
+            return removed_userid(obj.user_id)
+        return obj.user.userid
 
     def get_agenda_item(self, obj) -> str:
         if obj.speaker_list.agenda_item_id:

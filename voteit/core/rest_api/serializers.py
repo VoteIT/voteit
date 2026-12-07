@@ -21,6 +21,7 @@ from statemachine.exceptions import TransitionNotAllowed
 from voteit.core import NOT_ALLOWED_SM_GUARD
 from voteit.core import PERM
 from voteit.core.abcs import MeetingContext
+from voteit.core.anonymise import removed_userid
 from voteit.core.removal import get_user_from_abort_token
 from voteit.core.rest_api.validators import SMEventValidator
 from voteit.core.utils import get_tagged_hashtags
@@ -585,13 +586,20 @@ class RichTextSerializerMixin:
 
 
 class ExportBaseSerializerMixin(serializers.Serializer):
-    userid = serializers.CharField(source="author.userid", required=False)
+    userid = serializers.SerializerMethodField()
     group_title = serializers.CharField(source="meeting_group.title", required=False)
     group_id = serializers.CharField(source="meeting_group.groupid", required=False)
     tags = serializers.SerializerMethodField()
 
     class Meta:
         fields = ["userid", "group_title", "group_id", "tags"]
+
+    def get_userid(self, obj) -> str | None:
+        if obj.author is None:
+            return None
+        if obj.author.anonymised:
+            return removed_userid(obj.author.pk)
+        return obj.author.userid
 
     def get_tags(self, obj):
         if hasattr(obj, "tags"):

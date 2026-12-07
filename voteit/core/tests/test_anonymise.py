@@ -7,11 +7,15 @@ from django.contrib.auth import get_user_model
 from django.core.files.base import ContentFile
 from django.test import TestCase
 from django.test import override_settings
+from django.urls import reverse
 
 from voteit.core.anonymise import anonymise_user
 from voteit.core.anonymise import REMOVED_MENTION
+from voteit.core.anonymise import removed_user_label
+from voteit.core.anonymise import removed_userid
 from voteit.core.testing import mk_usertag
 from voteit.discussion.models import DiscussionPost
+from voteit.discussion.rest_api.serializers import DiscussionPostExportSerializer
 from voteit.invites.models import MeetingInvite
 from voteit.meeting.models import Meeting
 from voteit.poll.models import ElectoralRegister
@@ -214,3 +218,26 @@ class RemovedUserMentionsAndExportsTests(TestCase):
         self.assertNotIn(
             "Lee Ving", str(LogEntry.objects.get_for_object(post)[0].changes)
         )
+
+    def test_discussion_export_userid(self):
+        own = DiscussionPost.objects.create(agenda_item=self.ai, author=self.user)
+        other = DiscussionPost.objects.create(agenda_item=self.ai, author=self.other)
+        self._anonymise()
+        own.refresh_from_db()
+        self.assertEqual(
+            removed_userid(self.user.pk),
+            DiscussionPostExportSerializer(own).data["userid"],
+        )
+        self.assertEqual(
+            self.other.userid, DiscussionPostExportSerializer(other).data["userid"]
+        )
+
+    def test_participant_export_name(self):
+        self._anonymise(self.other)
+        self.client.force_login(self.user)
+        url = reverse("export-participants-json", kwargs={"pk": self.meeting.pk})
+        rows = {row["userid"]: row for row in self.client.get(url).json()}
+        removed = rows[removed_userid(self.other.pk)]
+        self.assertEqual(removed_user_label(self.other.pk), removed["first_name"])
+        self.assertEqual("", removed["email"])
+        self.assertEqual(self.user.first_name, rows[self.user.userid]["first_name"])

@@ -174,6 +174,10 @@ identifies the person:
   holds the old body, `modified` stays and nothing is pushed: open clients see it after a reload.
   Also run by a `pre_delete` receiver on `User`, since a deleted user's mentions keep the name too.
 
+Exports (proposals, discussion posts, participants, voters, speakers) show
+`removed_user_label(pk)` ("Removed user (12)", translated) in place of the name and
+`removed_userid(pk)` (the label slugified, "removed-user-12") in place of the userid.
+
 Auditlog entries are kept, but `blank_actor_details` clears `actor_email` and
 `remote_addr` on every entry the user made. A `pre_delete` receiver on `User` does the
 same for every delete, since afterwards `actor` is null and the entries can't be found.
