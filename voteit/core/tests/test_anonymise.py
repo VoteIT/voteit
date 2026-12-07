@@ -13,13 +13,16 @@ from voteit.core.anonymise import anonymise_user
 from voteit.core.anonymise import REMOVED_MENTION
 from voteit.core.anonymise import removed_user_label
 from voteit.core.anonymise import removed_userid
+from voteit.core.testing import mk_hashtag
 from voteit.core.testing import mk_usertag
 from voteit.discussion.models import DiscussionPost
 from voteit.discussion.rest_api.serializers import DiscussionPostExportSerializer
 from voteit.invites.models import MeetingInvite
 from voteit.meeting.models import Meeting
+from voteit.meeting.models import MeetingGroup
 from voteit.poll.models import ElectoralRegister
 from voteit.poll.models import Vote
+from voteit.proposal.models import Proposal
 
 User = get_user_model()
 
@@ -241,3 +244,137 @@ class RemovedUserMentionsAndExportsTests(TestCase):
         self.assertEqual(removed_user_label(self.other.pk), removed["first_name"])
         self.assertEqual("", removed["email"])
         self.assertEqual(self.user.first_name, rows[self.user.userid]["first_name"])
+
+
+class RemovedUserProposalIDsTests(TestCase):
+    fixtures = ["meeting_test_fixture"]
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.meeting = Meeting.objects.get(pk=1)
+        cls.user = User.objects.get(username="moderator")
+        cls.other = User.objects.get(username="participant")
+        cls.ai = cls.meeting.agenda_items.create(title="AI")
+        cls.base = removed_userid(cls.user.pk)
+
+    def _prop(self, prop_id, author=None, body="", ai=None, **kw):
+        return Proposal.objects.create(
+            agenda_item=ai or self.ai,
+            author=author or self.user,
+            prop_id=prop_id,
+            body=body,
+            **kw,
+        )
+
+    def _anonymise(self):
+        with (
+            patch("voteit.core.sessions.end_tracked_sessions"),
+            patch("voteit.messaging.close.close_user_connections"),
+            self.captureOnCommitCallbacks(execute=True),
+        ):
+            anonymise_user(self.user)
+
+    def test_renames_prop_id_and_own_tags(self):
+        prop = self._prop("eva-1")
+        modified = prop.modified
+        entries = LogEntry.objects.get_for_object(prop)
+        log_count = entries.count()
+        self._anonymise()
+        prop.refresh_from_db()
+        self.assertEqual(f"{self.base}-1", prop.prop_id)
+        self.assertEqual([f"{self.base}-1"], prop.tags)
+        self.assertEqual(modified, prop.modified)
+        self.assertEqual(log_count, entries.count())
+
+    def test_collisions_get_next_number(self):
+        self._prop(f"{self.base}-1", author=self.other)
+        first = self._prop("eva-1")
+        second = self._prop("eva-exempel-1")
+        no_number = self._prop("imported")
+        self._anonymise()
+        ids = {
+            p.prop_id
+            for p in Proposal.objects.filter(pk__in=[first.pk, second.pk, no_number.pk])
+        }
+        self.assertEqual({f"{self.base}-{n}" for n in (2, 3, 4)}, ids)
+
+    def test_keeps_group_ids(self):
+        group = MeetingGroup.objects.create(
+            meeting=self.meeting, groupid="board", title="Board"
+        )
+        MeetingGroup.objects.create(meeting=self.meeting, groupid="old", title="Old")
+        as_group = self._prop("board-1", meeting_group=group, as_group=True)
+        moved = self._prop("old-1", meeting_group=group, as_group=True)
+        self._anonymise()
+        as_group.refresh_from_db()
+        moved.refresh_from_db()
+        self.assertEqual("board-1", as_group.prop_id)
+        self.assertEqual("old-1", moved.prop_id)
+
+    def test_renames_hashtags_in_meeting(self):
+        self._prop("eva-1")
+        body = f"<p>{mk_hashtag('eva-1')} {mk_hashtag('eva-10')}</p>"
+        post = DiscussionPost.objects.create(
+            agenda_item=self.ai, author=self.other, body=body, tags=["eva-1", "eva-10"]
+        )
+        other_meeting = Meeting.objects.create(
+            title="Other", organisation=self.meeting.organisation
+        )
+        other_ai = other_meeting.agenda_items.create(title="AI")
+        elsewhere = DiscussionPost.objects.create(
+            agenda_item=other_ai, author=self.other, body=body, tags=["eva-1"]
+        )
+        modified = post.modified
+        elsewhere_body = elsewhere.body
+        self._anonymise()
+        post.refresh_from_db()
+        elsewhere.refresh_from_db()
+        new = f"{self.base}-1"
+        self.assertEqual([new, "eva-10"], post.tags)
+        self.assertEqual(3, post.body.count(new))
+        self.assertIn('data-id="eva-10"', post.body)
+        self.assertNotIn('data-id="eva-1"', post.body)
+        self.assertEqual(modified, post.modified)
+        self.assertEqual(elsewhere_body, elsewhere.body)
+        self.assertEqual(["eva-1"], elsewhere.tags)
+
+    def test_renames_auditlog_copies(self):
+        prop = self._prop("eva-1", body=f"<p>{mk_hashtag('eva-1')}</p>")
+        post = DiscussionPost.objects.create(
+            agenda_item=self.ai,
+            author=self.other,
+            body=mk_hashtag("eva-1"),
+            tags=["eva-1"],
+        )
+        entries = LogEntry.objects.filter(
+            pk__in=[
+                *LogEntry.objects.get_for_object(prop).values_list("pk", flat=True),
+                *LogEntry.objects.get_for_object(post).values_list("pk", flat=True),
+            ]
+        )
+        self.assertIn("eva-1", "".join(str(e.changes) for e in entries))
+        self._anonymise()
+        changes = "".join(str(e.changes) for e in entries.all())
+        self.assertNotIn("eva-1", changes)
+        self.assertIn(f"{self.base}-1", changes)
+        prop_entry = LogEntry.objects.get_for_object(prop).first()
+        self.assertEqual(f"{self.base}-1", prop_entry.changes["prop_id"][1])
+        self.assertEqual(f"['{self.base}-1']", prop_entry.changes["tags"][1])
+
+    def test_organisation_language(self):
+        org = self.meeting.organisation
+        org.default_language = "sv"
+        org.save()
+        prop = self._prop("eva-1")
+        self._anonymise()
+        prop.refresh_from_db()
+        self.assertEqual(f"borttagen-anvandare-{self.user.pk}-1", prop.prop_id)
+
+    def test_running_twice_changes_nothing(self):
+        from voteit.core.anonymise import rename_proposal_ids
+
+        prop = self._prop("eva-1")
+        self._anonymise()
+        self.assertEqual(0, rename_proposal_ids(self.user))
+        prop.refresh_from_db()
+        self.assertEqual(f"{self.base}-1", prop.prop_id)

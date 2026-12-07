@@ -34,6 +34,7 @@ python manage.py test voteit.proposal --keepdb --failfast
 
 ### prop_id is always added to tags
 `Proposal.save()` ensures `prop_id` appears in the `tags` list. This is how proposals can be cross-referenced by tag from other content.
+Anonymising the author renames it everywhere, see `rename_proposal_ids` in `voteit/core/anonymise.py`.
 
 ### State machine transitions carry permission guards
 Events such as `retract`, `lock_for_vote`, `approve`, `deny` are defined in `ProposalStateMachine` with `validators` that check permissions (not only at the API layer). The `RETRACT` permission string is exposed as `PERM_RETRACT = "retract"` in `__init__.py`. Trigger events via `proposal.sm.send(event_name, user=request.user)` or through the `POST /{id}/event/` REST endpoint.

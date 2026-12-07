@@ -173,6 +173,16 @@ identifies the person:
   translated label for such mentions (CSS in `App.vue`). Written with `update()`, so no new log entry
   holds the old body, `modified` stays and nothing is pushed: open clients see it after a reload.
   Also run by a `pre_delete` receiver on `User`, since a deleted user's mentions keep the name too.
+- `rename_proposal_ids` gives their proposals IDs that don't identify them: `removed_userid(pk)`
+  plus a number (`removed-user-12-1`), in the organisation's `get_language()`. The old number is
+  kept when that ID is free in the meeting, else the next free one (`UseridPID` numbers per
+  meeting too). Every proposal they authored is renamed, except IDs of a meeting group
+  (`<groupid>-N` for any group in the meeting, since a proposal can change group). Within that
+  meeting it renames the hashtag exactly (`eva-1` leaves `eva-10`): `prop_id`, `tags` on every
+  `BaseContent`, hashtag spans in bodies (`data-id`, `data-value`, text; written with `_FORMATTER`),
+  and the same fields in auditlog `changes` (logged `tags` is the `str()` of the list). Written
+  with `update()` like `blank_mentions`: no log entry, no signals, `modified` stays, open clients
+  see it after a reload. Not run on delete: `Proposal.author` is `RESTRICT`, so no proposals remain.
 
 Exports (proposals, discussion posts, participants, voters, speakers) show
 `removed_user_label(pk)` ("Removed user (12)", translated) in place of the name and
@@ -182,7 +192,8 @@ Auditlog entries are kept, but `blank_actor_details` clears `actor_email` and
 `remote_addr` on every entry the user made. A `pre_delete` receiver on `User` does the
 same for every delete, since afterwards `actor` is null and the entries can't be found.
 Since `User` is logged on names and email, its own log entries still hold the old
-values. Scrubbing those is left to a later job.
+values. Scrubbing those is left to a later job, as are log copies of a user's proposals
+that were deleted before they were anonymised or deleted: they keep the old `prop_id`.
 
 ## Registry Pattern (`component.py`)
 
