@@ -3,7 +3,6 @@ from __future__ import annotations
 from datetime import datetime
 from datetime import timedelta
 from logging import getLogger
-from random import sample
 from string import ascii_lowercase
 from typing import TYPE_CHECKING, Generator
 
@@ -11,6 +10,7 @@ from auditlog.registry import auditlog
 from django.conf import settings
 from django.db import models
 from django.db.models.functions import Lower
+from django.utils.crypto import get_random_string
 from django.utils.functional import cached_property
 from django.utils.text import slugify
 from rules.contrib.models import RulesModelMixin
@@ -61,7 +61,7 @@ logger = getLogger(__name__)
 
 
 def _rnd_role_id():
-    return "".join(sample(ascii_lowercase, 8))
+    return get_random_string(8, ascii_lowercase)
 
 
 @auditlog.register(
@@ -553,7 +553,7 @@ class GroupRole(MeetingContext):
                 role_id = _rnd_role_id()
             if self.meeting.group_roles.filter(role_id=role_id).exists():
                 # We don't care about more checks than this
-                role_id = role_id + "-" + "".join(sample(ascii_lowercase, 2))
+                role_id = role_id + "-" + get_random_string(2, ascii_lowercase)
             self.role_id = role_id
         if not self.title:
             self.title = self.role_id
