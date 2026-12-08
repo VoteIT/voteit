@@ -71,10 +71,23 @@ class ProposalViewSet(
             .distinct()
         )
 
-    def _validate_many(self, request) -> list:
+    def _get_edited_proposal(self, pk) -> Proposal:
+        """
+        A proposal the request user may change, for previewing an edit of it.
+        """
+        try:
+            proposal = self.get_queryset().get(pk=pk)
+        except (Proposal.DoesNotExist, ValueError, TypeError):
+            raise ValidationError({"pk": [_("No such proposal")]})
+        if not self.request.user.has_perm(Proposal.get_perm("change"), proposal):
+            raise ValidationError({"pk": [_("You may not change this proposal")]})
+        return proposal
+
+    def _validate_many(self, request, preview: bool = False) -> list:
         """
         Validate a list of proposals, each with its own (morphic) serializer.
         Errors are raised as a list aligned with the input, like DRFs ListSerializer.
+        A preview item with a pk previews an edit of that proposal.
         """
         items = request.data
         if not isinstance(items, list) or not items:
@@ -96,10 +109,13 @@ class ProposalViewSet(
             if not isinstance(item, dict):
                 errors.append({"non_field_errors": [_("Expected an object")]})
                 continue
+            context = self.get_serializer_context()
             try:
-                serializer = self.get_serializer(data=item)
+                if preview and item.get("pk") is not None:
+                    context["proposal"] = self._get_edited_proposal(item["pk"])
+                serializer = self.get_serializer(data=item, context=context)
             except ValidationError as exc:
-                # Bad shortname
+                # Bad shortname or pk
                 errors.append(exc.detail)
                 continue
             serializer.is_valid()
@@ -117,7 +133,7 @@ class ProposalViewSet(
     def preview(self, request, *args, **kwargs):
         data = [
             serializer.to_representation(serializer.validated_data)
-            for serializer in self._validate_many(request)
+            for serializer in self._validate_many(request, preview=True)
         ]
         return Response(data=data)
 

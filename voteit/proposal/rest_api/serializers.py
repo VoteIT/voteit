@@ -1,4 +1,7 @@
+from copy import copy
 from typing import OrderedDict
+
+from django.db import transaction
 
 from django.utils.text import slugify
 from django.utils.translation import gettext as _
@@ -13,7 +16,10 @@ from voteit.core.rest_api.serializers import RichTextSerializerMixin
 from voteit.core.rest_api.utils import validate_model_add
 from voteit.core.rest_api.validators import ValidateGroupAIContext
 from voteit.core.utils import get_model_shortname
+from voteit.proposal.app.proposal_id import has_prop_id_references
+from voteit.proposal.app.proposal_id import new_prop_id
 from voteit.proposal.app.proposal_id import preview_prop_id
+from voteit.proposal.app.proposal_id import prop_id_needs_change
 from voteit.proposal.diff import Changes
 from voteit.proposal.models import DiffProposal
 from voteit.proposal.models import Proposal
@@ -98,6 +104,17 @@ class GenericProposalSerializer(serializers.Serializer):
         return serializer(instance, *args, **kwargs)
 
 
+AUTHOR_FIELDS = ("author", "meeting_group", "as_group")
+
+
+def is_prop_id_locked(proposal: Proposal) -> bool:
+    """
+    The proposal, with any new author, group or as_group set but not saved,
+    should get another prop_id but other content refers to the current one.
+    """
+    return prop_id_needs_change(proposal) and has_prop_id_references(proposal)
+
+
 class ProposalDetailSerializer(RichTextSerializerMixin, BaseModelSerializer):
     shortname = serializers.SerializerMethodField()
 
@@ -125,25 +142,77 @@ class ProposalDetailSerializer(RichTextSerializerMixin, BaseModelSerializer):
     def get_shortname(self, instance):
         return get_model_shortname(instance)
 
+    def update(self, instance: Proposal, validated_data: dict):
+        """
+        A new author, group or as_group gives the proposal a prop_id of that base,
+        unless other content refers to the current one as a tag.
+        """
+        author_attrs = {
+            f: validated_data[f] for f in AUTHOR_FIELDS if f in validated_data
+        }
+        if not author_attrs:
+            return super().update(instance, validated_data)
+        with transaction.atomic():
+            for f, value in author_attrs.items():
+                setattr(instance, f, value)
+            if prop_id_needs_change(instance) and not has_prop_id_references(instance):
+                old = instance.prop_id
+                instance.prop_id = new_prop_id(instance)
+                instance.tags = [t for t in instance.tags if t != old]
+                if "tags" in validated_data:
+                    validated_data["tags"] = [
+                        t for t in validated_data["tags"] if t != old
+                    ]
+            return super().update(instance, validated_data)
+
 
 class ProposalCreateSerializer(RichTextSerializerMixin, BaseModelSerializer):
+    """
+    Also used to preview proposals. Previewing an edit of an existing proposal,
+    the view puts it in the context as "proposal".
+    """
+
     prop_id = serializers.SerializerMethodField()
+    prop_id_locked = serializers.SerializerMethodField()
+
+    def _edited_proposal(self, data: dict) -> Proposal | None:
+        """The proposal being edited, as the previewed data would leave it. Not saved."""
+        proposal = self.context.get("proposal")
+        if proposal is None:
+            return None
+        edited = copy(proposal)
+        for f in AUTHOR_FIELDS:
+            if f in data:
+                setattr(edited, f, data[f])
+        return edited
 
     def get_prop_id(self, instance):
         if isinstance(instance, Proposal):
             return instance.prop_id
         # Preview: instance is validated_data, nothing has been saved yet
+        edited = self._edited_proposal(instance)
+        if edited is not None and (
+            not prop_id_needs_change(edited) or is_prop_id_locked(edited)
+        ):
+            return edited.prop_id
         return preview_prop_id(
             author=instance.get("author"),
             meeting_group=instance.get("meeting_group"),
             as_group=instance.get("as_group", False),
         )
 
+    def get_prop_id_locked(self, instance) -> bool:
+        if isinstance(instance, Proposal):
+            return False
+        edited = self._edited_proposal(instance)
+        return edited is not None and is_prop_id_locked(edited)
+
     class Meta:
         model = Proposal
         read_only_fields = [
             "pk",
             "prop_id",
+            "prop_id_locked",
         ]
         fields = [
             "author",

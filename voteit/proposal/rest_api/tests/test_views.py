@@ -492,6 +492,121 @@ class ProposalsAPITests(APITestCase):
         self.assertEqual(prop.meeting_group, self.meeting_group)
 
 
+class ChangeAuthorPropIdTests(APITestCase):
+    fixtures = ["meeting_test_fixture"]
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.meeting: Meeting = Meeting.objects.get(pk=1)
+        cls.ai: AgendaItem = cls.meeting.agenda_items.create(
+            state="ongoing", title="Ongoing"
+        )
+        cls.moderator: User = cls.meeting.participants.get(username="moderator")
+        cls.anna: User = cls.meeting.participants.create(username="anna", userid="anna")
+        cls.bertil: User = cls.meeting.participants.create(
+            username="bertil", userid="bertil"
+        )
+        cls.meeting.add_roles(cls.anna, ROLE_PROPOSER)
+        cls.meeting.add_roles(cls.bertil, ROLE_PROPOSER)
+        cls.group = cls.meeting.groups.create(groupid="greens")
+
+    def setUp(self):
+        self.prop = self.ai.proposals.create(
+            body="Hello", author=self.anna, tags=["extra"]
+        )
+        self.assertEqual("anna-1", self.prop.prop_id)
+        self.client.force_login(self.moderator)
+
+    def _patch(self, **data):
+        url = reverse("proposal-detail", kwargs={"pk": self.prop.pk})
+        response = self.client.patch(url, data, format="json")
+        self.assertEqual(200, response.status_code, response.content)
+        self.prop.refresh_from_db()
+        return response.json()
+
+    def _preview(self, **data):
+        url = reverse("proposal-preview")
+        item = {"agenda_item": self.ai.pk, "body": "Hello", "pk": self.prop.pk}
+        item.update(data)
+        response = self.client.post(url, [item], format="json")
+        return response
+
+    def test_patch_author_changes_prop_id(self):
+        data = self._patch(author=self.bertil.pk, tags=["extra"])
+        self.assertEqual("bertil-1", self.prop.prop_id)
+        self.assertEqual("bertil-1", data["prop_id"])
+        self.assertEqual({"extra", "bertil-1"}, set(self.prop.tags))
+
+    def test_patch_author_without_tags(self):
+        self._patch(author=self.bertil.pk)
+        self.assertEqual("bertil-1", self.prop.prop_id)
+        self.assertNotIn("anna-1", self.prop.tags)
+
+    def test_patch_author_next_number(self):
+        self.ai.proposals.create(author=self.bertil)
+        self._patch(author=self.bertil.pk)
+        self.assertEqual("bertil-2", self.prop.prop_id)
+
+    def test_patch_author_referenced_keeps_prop_id(self):
+        self.ai.discussions.create(body="Agree", tags=["anna-1"])
+        self._patch(author=self.bertil.pk)
+        self.assertEqual(self.bertil, self.prop.author)
+        self.assertEqual("anna-1", self.prop.prop_id)
+        self.assertIn("anna-1", self.prop.tags)
+
+    def test_patch_body_keeps_author_and_prop_id(self):
+        self._patch(body="Changed")
+        self.assertEqual(self.anna, self.prop.author)
+        self.assertEqual("anna-1", self.prop.prop_id)
+
+    def test_patch_same_author_keeps_prop_id(self):
+        self._patch(author=self.anna.pk)
+        self.assertEqual("anna-1", self.prop.prop_id)
+
+    def test_patch_as_group(self):
+        self._patch(meeting_group=self.group.pk, as_group=True)
+        self.assertEqual("greens-1", self.prop.prop_id)
+
+    def test_preview_unreferenced(self):
+        response = self._preview(author=self.bertil.pk)
+        self.assertEqual(200, response.status_code, response.content)
+        data = response.json()[0]
+        self.assertFalse(data["prop_id_locked"])
+        self.assertEqual("bertil-{n}", data["prop_id"])
+
+    def test_preview_referenced(self):
+        self.ai.discussions.create(body="Agree", tags=["anna-1"])
+        response = self._preview(author=self.bertil.pk)
+        self.assertEqual(200, response.status_code, response.content)
+        data = response.json()[0]
+        self.assertTrue(data["prop_id_locked"])
+        self.assertEqual("anna-1", data["prop_id"])
+
+    def test_preview_referenced_same_author(self):
+        self.ai.discussions.create(body="Agree", tags=["anna-1"])
+        response = self._preview(author=self.anna.pk)
+        data = response.json()[0]
+        self.assertFalse(data["prop_id_locked"])
+        self.assertEqual("anna-1", data["prop_id"])
+
+    def test_preview_without_pk(self):
+        response = self._preview(author=self.bertil.pk, pk=None)
+        data = response.json()[0]
+        self.assertFalse(data["prop_id_locked"])
+        self.assertEqual("bertil-{n}", data["prop_id"])
+
+    def test_preview_pk_not_changeable(self):
+        self.client.force_login(self.bertil)
+        response = self._preview(author=self.bertil.pk)
+        self.assertEqual(400, response.status_code)
+        self.assertIn("pk", response.json()[0])
+
+    def test_preview_pk_missing(self):
+        response = self._preview(pk=-1)
+        self.assertEqual(400, response.status_code)
+        self.assertIn("pk", response.json()[0])
+
+
 class TextDocumentAPITests(APITestCase):
     fixtures = ["meeting_test_fixture"]
 
