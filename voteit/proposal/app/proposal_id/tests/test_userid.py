@@ -12,12 +12,6 @@ class ProposalTests(TestCase):
             username="not-used", userid="jane-doe"
         )
 
-    @property
-    def _cut(self):
-        from voteit.proposal.app.proposal_id import UseridPID
-
-        return UseridPID
-
     def test_username(self):
         prop = self.ai.proposals.create(author=self.user)
         self.assertEqual("jane-doe-1", prop.prop_id)

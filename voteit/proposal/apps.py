@@ -11,4 +11,3 @@ class ProposalConfig(AppConfig):
         from voteit.proposal.rest_api import views  # noqa
         from voteit.proposal import messages  # noqa
         from voteit.proposal import signals  # noqa
-        from voteit.proposal.app import proposal_id  # noqa

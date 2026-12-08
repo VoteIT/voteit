@@ -1,4 +1,3 @@
-from contextlib import suppress
 from typing import OrderedDict
 
 from django.utils.text import slugify
@@ -14,6 +13,7 @@ from voteit.core.rest_api.serializers import RichTextSerializerMixin
 from voteit.core.rest_api.utils import validate_model_add
 from voteit.core.rest_api.validators import ValidateGroupAIContext
 from voteit.core.utils import get_model_shortname
+from voteit.proposal.app.proposal_id import preview_prop_id
 from voteit.proposal.diff import Changes
 from voteit.proposal.models import DiffProposal
 from voteit.proposal.models import Proposal
@@ -130,16 +130,14 @@ class ProposalCreateSerializer(RichTextSerializerMixin, BaseModelSerializer):
     prop_id = serializers.SerializerMethodField()
 
     def get_prop_id(self, instance):
-        # FIXME Proposal id method should be used instead
-        with suppress(AttributeError):
+        if isinstance(instance, Proposal):
             return instance.prop_id
-        meeting = instance["agenda_item"].meeting
-        if suggestion := meeting.pid_policy.suggestion(
+        # Preview: instance is validated_data, nothing has been saved yet
+        return preview_prop_id(
             author=instance.get("author"),
             meeting_group=instance.get("meeting_group"),
-            as_group=instance.get("as_group"),
-        ):
-            return "%s-{n}" % suggestion
+            as_group=instance.get("as_group", False),
+        )
 
     class Meta:
         model = Proposal

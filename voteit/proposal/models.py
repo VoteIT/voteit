@@ -2,8 +2,6 @@ from __future__ import annotations
 
 from datetime import datetime
 from logging import getLogger
-from random import sample
-from string import ascii_lowercase
 from typing import TYPE_CHECKING
 
 from auditlog.registry import auditlog
@@ -135,13 +133,10 @@ class Proposal(
         self.sm.send("publish", user=user, force=force)
 
     def save(self, **kw):
-        if not self.prop_id and self.meeting is not None:
-            pid_policy = self.meeting.pid_policy
-            suggestion = pid_policy(self)
-            if suggestion:
-                self.prop_id = suggestion
-            else:
-                self.prop_id = _new_proposal_id(self)
+        if not self.prop_id:
+            from voteit.proposal.app.proposal_id import new_prop_id
+
+            self.prop_id = new_prop_id(self)
         if self.prop_id not in self.tags:
             self.tags.append(self.prop_id)
         if self.as_group and not self.meeting_group_id:
@@ -353,8 +348,3 @@ class DiffProposal(Proposal):
         if self.paragraph.tag not in self.tags:
             self.tags.append(self.paragraph.tag)
         super().save(**kw)
-
-
-def _new_proposal_id(proposal: Proposal) -> str:
-    # FIXME: Do something nice here that isn't just random
-    return "".join(sample(ascii_lowercase, 8))

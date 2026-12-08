@@ -93,7 +93,7 @@ message was migrated to REST.
 
 ### Registry Pattern
 
-A `Registry` (typed dict, `voteit/core/component.py`) is used for: poll methods, electoral register policies, proposal ID policies, vote transfer policies, meeting dialects, pluggable components, content types, predicates.
+A `Registry` (typed dict, `voteit/core/component.py`) is used for: poll methods, electoral register policies, vote transfer policies, meeting dialects, pluggable components, content types, predicates.
 
 ### Dialects
 

@@ -316,7 +316,7 @@ def _replace_in_logged_value(field: str, value, mapping: dict[str, str]):
 def _new_proposal_ids(base: str, meeting_pk: int, proposals) -> dict[str, str]:
     """
     Old to new prop_id within one meeting: base plus the old number if it's
-    free, else the next one. UseridPID numbers per meeting too.
+    free, else the next one. new_prop_id numbers per meeting too.
     """
     from voteit.proposal.models import Proposal
 

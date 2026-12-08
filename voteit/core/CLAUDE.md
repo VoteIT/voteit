@@ -175,7 +175,7 @@ identifies the person:
   Also run by a `pre_delete` receiver on `User`, since a deleted user's mentions keep the name too.
 - `rename_proposal_ids` gives their proposals IDs that don't identify them: `removed_userid(pk)`
   plus a number (`removed-user-12-1`), in the organisation's `get_language()`. The old number is
-  kept when that ID is free in the meeting, else the next free one (`UseridPID` numbers per
+  kept when that ID is free in the meeting, else the next free one (`new_prop_id` numbers per
   meeting too). Every proposal they authored is renamed, except IDs of a meeting group
   (`<groupid>-N` for any group in the meeting, since a proposal can change group). Within that
   meeting it renames the hashtag exactly (`eva-1` leaves `eva-10`): `prop_id`, `tags` on every

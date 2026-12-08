@@ -28,8 +28,6 @@ from voteit.poll.utils import (
     get_electoral_policy_registry,
     get_vote_transfer_policy_registry,
 )
-from voteit.proposal import DEFAULT_PROPOSAL_ID_POLICY
-from voteit.proposal.utils import get_proposal_id_registry
 from voteit.stats.registry import history_log
 
 if TYPE_CHECKING:
@@ -43,7 +41,6 @@ if TYPE_CHECKING:
     from voteit.participant_tags.models import ParticipantTags
     from voteit.poll.abcs import ElectoralRegisterPolicy, VoteTransferPolicy
     from voteit.poll.models import ElectoralRegister, VoteTransfer
-    from voteit.proposal.abcs import ProposalIDPolicy
     from voteit.proposal.models import Proposal
     from voteit.room.models import Room
     from voteit.speaker.models import SpeakerListSystem
@@ -228,13 +225,6 @@ class Meeting(
         super().__init__(*args, **kwargs)
         # Keep track of original value
         self._er_policy_name = self.er_policy_name
-
-    @cached_property
-    def pid_policy(self) -> ProposalIDPolicy:
-        reg = get_proposal_id_registry()
-        if self.proposal_id_policy_name:
-            return reg[self.proposal_id_policy_name](self)
-        return reg[DEFAULT_PROPOSAL_ID_POLICY](self)
 
     @property
     def er_policy(self) -> ElectoralRegisterPolicy:
