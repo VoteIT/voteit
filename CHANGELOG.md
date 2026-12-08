@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.10.0 (unreleased)
+
+- **New prop_id on author change**: Changing a proposal's author, meeting group or `as_group` gives it a prop_id
+  based on the new author, unless other content in the meeting refers to the old one in its tags. Then it keeps it.
+  `POST /api/proposals/preview/` takes the edited proposal's `pk` and answers `prop_id_locked` when the id has
+  to stay.
+- **Updates keep the author**: An update that doesn't send `author` keeps the existing author. Before, a moderator
+  editing only the body of a proposal or discussion post became its author.
+- **Proposal ID policies removed**: The policy registry and `Meeting.proposal_id_policy_name` are gone, replaced by
+  plain functions in `voteit/proposal/app/proposal_id/userid.py`. Dialects no longer take `proposal_id_policy_name`.
+
 ## 1.9.0 (2026-12-02)
 
 - **Meeting activity per year**: `MeetingStats.yearly_activity` counts log entries per year, kept after

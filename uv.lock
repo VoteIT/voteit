@@ -2826,7 +2826,7 @@ wheels = [
 
 [[package]]
 name = "voteit"
-version = "1.9.0"
+version = "1.10.0rc1"
 source = { editable = "." }
 dependencies = [
     { name = "bs4" },
