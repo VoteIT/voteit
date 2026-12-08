@@ -65,16 +65,64 @@ class ProposalTests(TestCase):
         )
         self.assertTrue(prop.as_group)
 
-    # def test_userid_based_prop_id_changed_with_author(self):
-    #     prop = self._mk_one(agenda_item=self.ai, author=self.moderator)
-    #     self.assertEqual("moderator-1", prop.prop_id)
-    #     self.assertEqual(["moderator-1"], prop.tags)
-    #     prop.author = self.participant
-    #     self.assertEqual("participant-1", prop.prop_id)
-    #     self.assertEqual(["participant-1"], prop.tags)
-    #
-    # def test_userid_based_prop_id_not_changed_with_author_if_used_elsewhere(self):
-    #     pass
+
+class PropIdChangeTests(TestCase):
+    fixtures = ["meeting_test_fixture"]
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.meeting: Meeting = Meeting.objects.get(pk=1)
+        cls.ai = cls.meeting.agenda_items.create()
+        cls.anna = User.objects.create(username="anna", userid="anna")
+        cls.bertil = User.objects.create(username="bertil", userid="bertil")
+        cls.group = cls.meeting.groups.create(groupid="greens")
+
+    def test_needs_change(self):
+        from voteit.proposal.app.proposal_id import prop_id_needs_change
+
+        prop = self.ai.proposals.create(author=self.anna)
+        self.assertFalse(prop_id_needs_change(prop))
+        prop.author = self.bertil
+        self.assertTrue(prop_id_needs_change(prop))
+        prop.meeting_group = self.group
+        prop.as_group = True
+        self.assertTrue(prop_id_needs_change(prop))
+        prop.author = self.anna
+        prop.as_group = False
+        self.assertFalse(prop_id_needs_change(prop))
+
+    def test_needs_change_exact_base(self):
+        from voteit.proposal.app.proposal_id import prop_id_needs_change
+
+        annabel = User.objects.create(username="annabel", userid="annabel")
+        prop = self.ai.proposals.create(author=annabel)
+        prop.author = self.anna
+        self.assertTrue(prop_id_needs_change(prop))
+
+    def test_has_references(self):
+        from voteit.proposal.app.proposal_id import has_prop_id_references
+
+        prop = self.ai.proposals.create(author=self.anna)
+        self.assertEqual("anna-1", prop.prop_id)
+        self.assertFalse(has_prop_id_references(prop))
+        self.ai.discussions.create(body="Hello", tags=["anna-1"])
+        self.assertTrue(has_prop_id_references(prop))
+
+    def test_has_references_proposal(self):
+        from voteit.proposal.app.proposal_id import has_prop_id_references
+
+        prop = self.ai.proposals.create(author=self.anna)
+        self.ai.proposals.create(body="Like it", tags=["anna-1"])
+        self.assertTrue(has_prop_id_references(prop))
+
+    def test_has_references_other_meeting(self):
+        from voteit.proposal.app.proposal_id import has_prop_id_references
+
+        prop = self.ai.proposals.create(author=self.anna)
+        other = Meeting.objects.create().agenda_items.create()
+        other.discussions.create(body="Hello", tags=["anna-1"])
+        other.proposals.create(author=self.anna)
+        self.assertFalse(has_prop_id_references(prop))
 
 
 class DiffProposalTests(TestCase):

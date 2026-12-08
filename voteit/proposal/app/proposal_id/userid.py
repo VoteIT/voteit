@@ -13,7 +13,13 @@ if TYPE_CHECKING:
     from voteit.core.models import User as UserType
     from voteit.meeting.models import MeetingGroup
 
-__all__ = ("new_prop_id", "preview_prop_id", "prop_id_base")
+__all__ = (
+    "has_prop_id_references",
+    "new_prop_id",
+    "preview_prop_id",
+    "prop_id_base",
+    "prop_id_needs_change",
+)
 
 BASE_MAX_LEN = 45
 FORMAT = "{base}-{n}"
@@ -75,3 +81,43 @@ def new_prop_id(proposal: Proposal) -> str:
         )
         return FORMAT.format(base=base, n=num_part + 1)
     return get_random_string(8, ascii_lowercase)
+
+
+def prop_id_needs_change(proposal: Proposal) -> bool:
+    """
+    Would the proposal get another prop_id from its current author, group and as_group?
+    Only when there's a base to build one from and the current id isn't of that base.
+    """
+    base = prop_id_base(
+        author=proposal.author,
+        meeting_group=proposal.meeting_group,
+        as_group=proposal.as_group,
+    )
+    if not base:
+        return False
+    return not re.match(rf"^{re.escape(base)}-\d+$", proposal.prop_id or "")
+
+
+def has_prop_id_references(proposal: Proposal) -> bool:
+    """
+    Does other content in the proposal's meeting refer to its prop_id as a tag?
+    Body hashtags are copied to tags by the API, except on agenda items.
+    """
+    from voteit.core.anonymise import content_models
+    from voteit.core.anonymise import meeting_lookup
+
+    meeting = proposal.meeting
+    if meeting is None or not proposal.prop_id:
+        return False
+    for model in content_models():
+        lookup = meeting_lookup(model)
+        if lookup is None:
+            continue
+        qs = model._base_manager.filter(
+            tags__contains=[proposal.prop_id], **{lookup: meeting.pk}
+        )
+        if issubclass(Proposal, model) and proposal.pk:
+            qs = qs.exclude(pk=proposal.pk)
+        if qs.exists():
+            return True
+    return False
