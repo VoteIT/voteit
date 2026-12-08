@@ -176,7 +176,7 @@ def replace_mentions(html: str, user_pk: int) -> str:
     return soup.decode(formatter=_FORMATTER) if found else html
 
 
-def _content_models():
+def content_models():
     from voteit.core.models import BaseContent
 
     for model in apps.get_models():
@@ -197,7 +197,7 @@ def blank_mentions(user) -> int:
     from auditlog.models import LogEntry
 
     count = 0
-    for model in _content_models():
+    for model in content_models():
         rows = model._base_manager.filter(
             body__contains=f'data-id="{user.pk}"'
         ).values_list("pk", "body")
@@ -270,7 +270,7 @@ def replace_hashtags(html: str, mapping: dict[str, str]) -> str:
     return soup.decode(formatter=_FORMATTER) if found else html
 
 
-def _meeting_lookup(model) -> str | None:
+def meeting_lookup(model) -> str | None:
     """Lookup from a content model to its meeting, or None if it has none."""
     from voteit.meeting.models import Meeting
 
@@ -406,8 +406,8 @@ def rename_proposal_ids(user) -> int:
         in_body = models.Q()
         for old in olds:
             in_body |= models.Q(body__contains=f'data-id="{old}"')
-        for model in _content_models():
-            lookup = _meeting_lookup(model)
+        for model in content_models():
+            lookup = meeting_lookup(model)
             if lookup is None:
                 continue
             content = (
