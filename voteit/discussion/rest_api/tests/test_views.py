@@ -178,6 +178,15 @@ class DiscussionPostAPITests(APITestCase):
         disc.refresh_from_db()
         self.assertEqual(disc.author, self.moderator)
 
+    def test_patch_body_moderator_keeps_author(self):
+        disc = self.ai.discussions.create(body="hello", author=self.discusser)
+        url = reverse("discussion-posts-detail", kwargs={"pk": disc.pk})
+        self.client.force_login(self.moderator)
+        response = self.client.patch(url, data={"body": "Changed"})
+        self.assertEqual(response.status_code, 200)
+        disc.refresh_from_db()
+        self.assertEqual(disc.author, self.discusser)
+
     def test_patch_meeting_group_normal_user(self):
         disc = self.ai.discussions.create(body="hello", author=self.discusser)
         url = reverse("discussion-posts-detail", kwargs={"pk": disc.pk})

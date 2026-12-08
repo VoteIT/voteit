@@ -80,44 +80,47 @@ class BaseModelSerializer(serializers.ModelSerializer):
 
         - Validation won't work outside of meeting context.
         - Only moderators can specify other authors.
+        - Creating, a missing author is the request user. Updating, it's left as it is.
         """
         attrs = super().validate(attrs)
-        author = attrs.get(self.author_kw)
-        User = get_user_model()
-        do_validation = True
-        if author is None:
-            author = self.get_request_user()
-            do_validation = False
-        if not isinstance(author, User) and author is not None:
-            raise ValidationError(detail={self.author_kw: "Wrong type"})
         meeting = self.get_meeting(attrs)
-        if do_validation:
-            if meeting:
-                user = self.get_request_user()
-                if (
-                    user is None
-                    or user != author
-                    and not user.has_perm(meeting.get_perm(PERM.MODERATE), meeting)
-                ):
-                    raise PermissionDenied(
-                        detail={
-                            self.author_kw: "You're not a moderator and may not specify author"
-                        }
-                    )
-                if author not in meeting.participants.all():
-                    raise ValidationError(
-                        detail={self.author_kw: "Not an existing meeting participant"}
-                    )
-            else:
-                raise ValidationError(
-                    detail={
-                        self.author_kw: "You've specified author outside of a meeting context"
-                    }
-                )
-        attrs[self.author_kw] = author
+        if self.instance is None or self.author_kw in attrs:
+            attrs[self.author_kw] = self._validate_author(
+                attrs.get(self.author_kw), meeting
+            )
         if attrs.get("meeting_group") is not None:
             self._validate_meeting_group(attrs["meeting_group"], meeting)
         return attrs
+
+    def _validate_author(self, author, meeting: Meeting | None):
+        """A given author, or the request user when none is given."""
+        if author is None:
+            return self.get_request_user()
+        User = get_user_model()
+        if not isinstance(author, User):
+            raise ValidationError(detail={self.author_kw: "Wrong type"})
+        if meeting is None:
+            raise ValidationError(
+                detail={
+                    self.author_kw: "You've specified author outside of a meeting context"
+                }
+            )
+        user = self.get_request_user()
+        if (
+            user is None
+            or user != author
+            and not user.has_perm(meeting.get_perm(PERM.MODERATE), meeting)
+        ):
+            raise PermissionDenied(
+                detail={
+                    self.author_kw: "You're not a moderator and may not specify author"
+                }
+            )
+        if author not in meeting.participants.all():
+            raise ValidationError(
+                detail={self.author_kw: "Not an existing meeting participant"}
+            )
+        return author
 
     def _validate_meeting_group(
         self, group: MeetingGroup, meeting: Meeting | None
