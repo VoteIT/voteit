@@ -175,10 +175,7 @@ def get_named_paths() -> Generator[tuple[str, str]]:
 class DialectHandler:
     data: DialectSchema
     schema = DialectSchema
-    optional_nullable = (
-        "er_policy_name",
-        "proposal_id_policy_name",
-    )
+    optional_nullable = ("er_policy_name",)
     optional_default_false = (
         "group_votes_active",
         "group_roles_active",

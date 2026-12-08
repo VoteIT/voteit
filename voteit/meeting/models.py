@@ -119,7 +119,6 @@ class MeetingRoles(Roles, MeetingContext):
         "group_votes_active",
         "group_roles_active",
         "er_policy_name",
-        "proposal_id_policy_name",
         "installed_dialect",
         "organisation",
     ],
@@ -145,7 +144,6 @@ class Meeting(
     - ``group_votes_active`` — voting power comes from groups rather than individuals.
     - ``group_roles_active`` — dynamic role assignment through group membership.
     - ``installed_dialect`` — name of the active YAML dialect configuration.
-    - ``proposal_id_policy_name`` — pluggable proposal-ID generator (default: ``userid``).
 
     Access: participants join via ``MeetingRoles`` (M2M through-model). Superusers
     and org managers can always see all meetings; regular users only see meetings
@@ -187,12 +185,6 @@ class Meeting(
     )
     er_policy_name: str | None = models.CharField(
         verbose_name="ID of used electoral policy",
-        max_length=30,
-        null=True,
-        blank=True,
-    )
-    proposal_id_policy_name: str | None = models.CharField(
-        verbose_name="Proposal ID policy name, defaults to system standard",
         max_length=30,
         null=True,
         blank=True,

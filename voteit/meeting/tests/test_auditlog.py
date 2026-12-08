@@ -25,7 +25,6 @@ class AuditlogIntegrationTests(TestCase):
                 title="Hello",
                 installed_dialect="bonkers",
                 er_policy_name=AutoAlways.name,
-                proposal_id_policy_name="404",
             )
         entry = LogEntry.objects.get_for_object(meeting).last()
         self.maxDiff = None
@@ -38,7 +37,6 @@ class AuditlogIntegrationTests(TestCase):
                 "group_votes_active": ["None", "False"],
                 "installed_dialect": ["None", "bonkers"],
                 "organisation": ["None", "1"],
-                "proposal_id_policy_name": ["None", "404"],
                 "public": ["None", "False"],
                 "state": ["None", "upcoming"],
                 "visible_in_lists": ["None", "False"],

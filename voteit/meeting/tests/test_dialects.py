@@ -224,14 +224,12 @@ class DialectHandlerTests(TestCase):
     def test_uninstall_leaves_untouched_settings_intact(self):
         self.meeting.group_votes_active = True
         self.meeting.group_roles_active = True
-        self.meeting.proposal_id_policy_name = "auto_before_poll"
         self.meeting.save()
         handler = self._cut.load_from_dict(dialect_minimal)
         handler.install(self.meeting)
         handler.remove(self.meeting)
         self.assertTrue(self.meeting.group_votes_active)
         self.assertTrue(self.meeting.group_roles_active)
-        self.assertEqual("auto_before_poll", self.meeting.proposal_id_policy_name)
 
     def test_install_with_component_and_block(self):
         component_to_block = self.meeting.components.create(

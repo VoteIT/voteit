@@ -222,7 +222,6 @@ class DialectSchema(BaseModel):
     groups_can_delegate: bool = (
         False  # Can groups delegate their vote to another group?
     )
-    proposal_id_policy_name: str | None = None
     installable: bool = True  # Offer as selection for all organisations?
     requires: Annotated[
         List[Annotated[str, StringConstraints(to_lower=True, strip_whitespace=True)]],
