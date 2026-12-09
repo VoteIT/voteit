@@ -200,33 +200,31 @@ class DailyOrgVoteChart(DailyChart):
 
     @cached_property
     def top_orgs(self):
-        # Note: There must be a better way, but this should be fast enough
-        # First get org ids for the organisations with the most votes during this period
-        top_org_ids = (
-            HistoryLog.objects.filter(date__gte=self.start_date)
+        vote_count = (
+            HistoryLog.objects.filter(org=OuterRef("pk"), date__gte=self.start_date)
+            .order_by()
             .values("org")
-            .annotate(vote_count=Sum(self.vote_create_field))
-            .exclude(vote_count=0)
-            .order_by("-vote_count")[:5]
-            .values_list("org", flat=True)
+            .annotate(sum=Sum(self.vote_create_field))
+            .values("sum")
         )
-        # Return the actual Organisation objects for these orgs
-        return Organisation.objects.filter(id__in=top_org_ids)
+        return (
+            Organisation.objects.annotate(vote_count=Subquery(vote_count))
+            .filter(vote_count__gt=0)
+            .order_by("-vote_count")[:5]
+        )
 
     def get_queryset(self):
-        return (
-            HistoryLog.objects.filter(date__gte=self.start_date, org__in=self.top_orgs)
-            .annotate(vote_count=Sum(self.vote_create_field))
-            .order_by()
-        )
+        return HistoryLog.objects.filter(
+            date__gte=self.start_date, org__in=self.top_orgs
+        ).values("org", "date", vote_count=self.vote_create_field)
 
     def series(self):
         data = self.get_queryset()
         lookup = {
             org.id: {
-                entry.date: entry.vote_count or 0
+                entry["date"]: entry["vote_count"] or 0
                 for entry in data
-                if entry.org_id == org.id
+                if entry["org"] == org.id
             }
             for org in self.top_orgs
         }

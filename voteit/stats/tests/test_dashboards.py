@@ -50,10 +50,11 @@ class DashboardTests(TestCase):
         request = RequestFactory().get("/")
         chart = DailyOrgVoteChart(request=request)
         self.assertEqual(chart.top_orgs.count(), 2)
-        self.assertEqual(chart.legend[0].title, "One")
-        self.assertEqual(chart.series[0][-1], 1)
-        self.assertEqual(chart.legend[1].title, "Other")
-        self.assertEqual(chart.series[1][-1], 2)
+        # Most votes first
+        self.assertEqual(chart.legend[0].title, "Other")
+        self.assertEqual(chart.series[0][-1], 2)
+        self.assertEqual(chart.legend[1].title, "One")
+        self.assertEqual(chart.series[1][-1], 1)
 
 
 class SocketWidgetTests(TestCase):
