@@ -22,22 +22,39 @@ from voteit.meeting.statemachines import MeetingStateMachine
 from voteit.poll.abcs import PollMethod
 from voteit.poll.app.er_policies.manual import Manual
 from voteit.poll.exceptions import MeetingERMissingError
+from voteit.poll.exceptions import PollError
 from voteit.poll.models import ElectoralRegister
 from voteit.poll.models import Poll
 from voteit.poll.models import Vote
 from voteit.poll.models import VoteTransfer
 from voteit.poll.utils import get_electoral_policy_registry
 from voteit.poll.utils import get_poll_method_registry
+from voteit.proposal.models import Proposal
+from voteit.proposal.statemachines import ProposalStateMachine
 
 __all__ = (
     "ElectoralRegisterSerializer",
     "PollListSerializer",
     "PollDetailSerializer",
     "PollCreateSerializer",
+    "PollUpdateSerializer",
     "VoteSerializer",
     "VoteAddSerializer",
     "ClearVotesSerializer",
 )
+
+
+def validate_settings(method: type[PollMethod], settings: dict | None) -> None:
+    if settings is None:
+        return
+    if method.settings_schema is None:
+        raise serializers.ValidationError(
+            {"settings": "Got settings for a poll that doesn't accept settings"}
+        )
+    try:
+        method.settings_schema(**settings)
+    except ValueError:
+        raise serializers.ValidationError({"settings": "Invalid settings"})
 
 
 class PollDetailSerializer(serializers.ModelSerializer):
@@ -131,15 +148,7 @@ class PollCreateSerializer(serializers.ModelSerializer):
                     "method_name": f"{method_name} is a historic method not ment to be used.",
                 }
             )
-        if settings is not None:
-            if method.settings_schema is None:
-                raise serializers.ValidationError(
-                    {"settings": "Got settings for a poll that doesn't accept settings"}
-                )
-            try:
-                method.settings_schema(**settings)
-            except ValueError:
-                raise serializers.ValidationError({"settings": "Invalid settings"})
+        validate_settings(method, settings)
         return super().validate(attrs)
 
     def validate_agenda_item(self, agenda_item):
@@ -183,6 +192,73 @@ class PollCreateSerializer(serializers.ModelSerializer):
             "agenda_item": {"required": True},
             "meeting": {"required": True},
         }
+
+
+class PollUpdateSerializer(PollDetailSerializer):
+    """
+    Change a private or upcoming poll. Proposals must be published on the
+    poll's agenda item, or already in the poll. The poll method's start check
+    runs when proposals or settings change, so the poll stays startable.
+    """
+
+    proposals = serializers.PrimaryKeyRelatedField(
+        many=True, queryset=Proposal.objects.all(), required=False
+    )
+
+    class Meta(PollDetailSerializer.Meta):
+        read_only_fields = [
+            "abstain_count",
+            "agenda_item",
+            "closed",
+            "electoral_register",
+            "meeting",
+            "method_name",
+            "pk",
+            "result",
+            "started",
+            "state",
+            "url",
+        ]
+        fields = [
+            "body",
+            "p_ord",
+            "proposals",
+            "settings",
+            "title",
+            "withheld_result",
+        ] + read_only_fields
+
+    def validate_proposals(self, proposals: list[Proposal]) -> list[Proposal]:
+        poll: Poll = self.instance
+        allowed = set(poll.proposals.values_list("pk", flat=True))
+        if poll.agenda_item is not None:
+            allowed |= set(
+                poll.agenda_item.proposals.filter(
+                    state=ProposalStateMachine.published.value
+                ).values_list("pk", flat=True)
+            )
+        if {p.pk for p in proposals} - allowed:
+            raise ValidationError(
+                _("Proposals must be published on the agenda item or in the poll")
+            )
+        return proposals
+
+    def validate_settings(self, settings: dict | None) -> dict | None:
+        validate_settings(self.instance.get_method_class(), settings)
+        return settings
+
+    def update(self, instance: Poll, validated_data):
+        proposals = validated_data.pop("proposals", None)
+        with transaction.atomic():
+            poll = super().update(instance, validated_data)
+            if proposals is not None:
+                poll.update_proposals(proposals)
+            if proposals is not None or "settings" in validated_data:
+                try:
+                    poll.method.start_check()
+                except PollError as exc:
+                    raise ValidationError({"proposals": exc.detail}) from exc
+        return poll
 
 
 class ElectoralRegisterSerializer(serializers.ModelSerializer):

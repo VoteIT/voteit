@@ -90,7 +90,7 @@ ViewSets registered in `rest_api/views.py` (all under `/api/`):
 
 | ViewSet | Basename | Notable actions |
 |---------|----------|-----------------|
-| `PollViewSet` | `poll` | CRUD + state transitions via `StateMachineMixin` (`POST /polls/{id}/event/`) |
+| `PollViewSet` | `poll` | CRUD + state transitions via `StateMachineMixin` (`POST /polls/{id}/event/`). Updates use `PollUpdateSerializer`: private/upcoming only, runs `start_check()` when proposals or settings change |
 | `ElectoralRegisterViewSet` | `electoral-registers` | read-only + `trigger-create` + `manual-create` |
 | `VoteTransferViewSet` | `vote-transfer` | CRUD + `reassign` action |
 | `ElectoralRegisterPoliciesViewSet` | `electoral-register-policies` | list only (metadata) |
@@ -170,6 +170,8 @@ Poll transitions automatically change proposal states:
 - `upcoming` / `ongoing`: proposals → `VOTING` (locked)
 - `canceled` / `unpublish`: proposals → `PUBLISHED`
 - `finished`: proposals → `APPROVED` or `DENIED` per result; proposals with no result → `PUBLISHED`
+- Editing an upcoming poll's proposals (`Poll.update_proposals`, via `PATCH /polls/{id}/`): added → `VOTING`,
+  removed → `PUBLISHED` unless another upcoming/ongoing poll holds them
 
 Never change proposal states manually when a poll is involved.
 

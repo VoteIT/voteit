@@ -67,6 +67,8 @@ class PollViewSet(VerboseAutoPermissionViewSetMixin, StateMachineMixin, ModelVie
     def get_serializer_class(self):
         if self.action == "create":
             return serializers.PollCreateSerializer
+        elif self.action in ("update", "partial_update"):
+            return serializers.PollUpdateSerializer
         elif self.action == "list":
             return serializers.PollListSerializer
         return super().get_serializer_class()

@@ -41,6 +41,7 @@ if TYPE_CHECKING:
     from voteit.agenda.models import AgendaItem
     from voteit.meeting.models import Meeting
     from voteit.poll.abcs import PollMethod
+    from voteit.proposal.models import Proposal
 
 __all__ = (
     "ElectoralRegister",
@@ -366,9 +367,12 @@ class Poll(BaseContent, MeetingContext, AgendaItemContext, StateMachineModelMixi
             self.result = result
         return self.result
 
-    def _lock_proposals(self):
+    def _lock_proposals(self, proposals: models.QuerySet[Proposal] | None = None):
+        """Lock published proposals for voting: by default all of the poll's."""
+        if proposals is None:
+            proposals = self.proposals.all()
         for proposal in (
-            self.proposals.filter(state=ProposalStateMachine.published.value)
+            proposals.filter(state=ProposalStateMachine.published.value)
             .select_related("agenda_item__meeting")
             .select_subclasses()
         ):
@@ -376,15 +380,39 @@ class Poll(BaseContent, MeetingContext, AgendaItemContext, StateMachineModelMixi
                 proposal.lock_for_vote(force=True)
                 proposal.save()
 
-    def _publish_proposals(self):
+    def _publish_proposals(self, proposals: models.QuerySet[Proposal] | None = None):
+        """Publish proposals locked for voting: by default all of the poll's."""
+        if proposals is None:
+            proposals = self.proposals.all()
         for proposal in (
-            self.proposals.filter(state=ProposalStateMachine.voting.value)
+            proposals.filter(state=ProposalStateMachine.voting.value)
             .select_related("agenda_item__meeting")
             .select_subclasses()
         ):
             with suppress(TransitionNotAllowed):
                 proposal.publish(force=True)
                 proposal.save()
+
+    def update_proposals(self, proposals: list[Proposal]) -> None:
+        """
+        Replace the poll's proposals, keeping proposal states in step: added
+        ones are locked if the poll is upcoming, removed ones are published
+        unless another upcoming or ongoing poll holds them.
+        """
+        current = set(self.proposals.values_list("pk", flat=True))
+        wanted = {p.pk for p in proposals}
+        self.proposals.set(proposals)
+        if self.is_upcoming and wanted - current:
+            self._lock_proposals(self.proposals.filter(pk__in=wanted - current))
+        if removed := current - wanted:
+            self._publish_proposals(
+                self.proposals.model.objects.filter(pk__in=removed).exclude(
+                    polls__state__in=[
+                        PollStateMachine.upcoming.value,
+                        PollStateMachine.ongoing.value,
+                    ]
+                )
+            )
 
     def set_proposals_from_result(self):
         approved_pks = set(self.result.approved)

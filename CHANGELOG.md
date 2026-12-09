@@ -2,6 +2,11 @@
 
 ## 1.10.0 (unreleased)
 
+- **Poll editing**: Moderators can change a private or upcoming poll's `proposals`, `settings`, `p_ord` and
+  `withheld_result` with `PATCH /api/polls/<pk>/`, not only its title and body. Proposals must be published on the
+  poll's agenda item or already in the poll, and the poll method's start check must pass. In an upcoming poll, added
+  proposals are locked for voting and removed ones published again, unless another upcoming or ongoing poll holds
+  them.
 - **New prop_id on author change**: Changing a proposal's author, meeting group or `as_group` gives it a prop_id
   based on the new author, unless other content in the meeting refers to the old one in its tags. Then it keeps it.
   `POST /api/proposals/preview/` takes the edited proposal's `pk` and answers `prop_id_locked` when the id has

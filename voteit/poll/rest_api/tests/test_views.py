@@ -273,6 +273,114 @@ class PollViewSetTests(APITestCase):
         ):
             func(*args)
 
+    def _patch(self, poll: Poll, data: dict, user=None):
+        self.client.force_login(user or self.moderator)
+        return self.client.patch(
+            reverse("poll-detail", kwargs={"pk": poll.pk}), data=data, format="json"
+        )
+
+    def test_change_proposals_and_settings(self):
+        poll = self.meeting.polls.create(
+            agenda_item=self.ai,
+            method_name="scottish_stv",
+            title="STV",
+            settings={"winners": 1},
+        )
+        poll.proposals.add(self.prop, self.prop2)
+        response = self._patch(
+            poll,
+            {
+                "proposals": [self.prop.pk, self.prop2.pk, self.prop3.pk],
+                "settings": {"winners": 2, "allow_random": False},
+                "p_ord": "a",
+                "withheld_result": True,
+            },
+        )
+        self.assertEqual(response.status_code, 200, response.json())
+        poll.refresh_from_db()
+        self.assertEqual(
+            {self.prop.pk, self.prop2.pk, self.prop3.pk},
+            set(poll.proposals.values_list("pk", flat=True)),
+        )
+        self.assertEqual(2, poll.settings.winners)
+        self.assertFalse(poll.settings.allow_random)
+        self.assertEqual("a", poll.p_ord)
+        self.assertTrue(poll.withheld_result)
+        # Private poll: proposals stay published
+        self.prop3.refresh_from_db()
+        self.assertEqual("published", self.prop3.state)
+
+    def test_change_proposals_upcoming_locks_and_releases(self):
+        poll = self.meeting.polls.create(
+            agenda_item=self.ai, method_name="majority", title="Upcoming"
+        )
+        poll.proposals.add(self.prop, self.prop2)
+        poll.upcoming(force=True)
+        poll.save()
+        other = self.meeting.polls.create(
+            agenda_item=self.ai, method_name="majority", title="Other", state="upcoming"
+        )
+        other.proposals.add(self.prop2)
+        response = self._patch(poll, {"proposals": [self.prop3.pk]})
+        # Majority needs at least 2 proposals
+        self.assertEqual(response.status_code, 400, response.json())
+        self.assertIn("proposals", response.json())
+        response = self._patch(poll, {"proposals": [self.prop2.pk, self.prop3.pk]})
+        self.assertEqual(response.status_code, 200, response.json())
+        for prop, state in (
+            (self.prop, "published"),  # Released
+            (self.prop2, "voting"),  # Still in the poll
+            (self.prop3, "voting"),  # Added
+        ):
+            prop.refresh_from_db()
+            self.assertEqual(state, prop.state, prop)
+        # Not released while another upcoming poll holds it
+        response = self._patch(poll, {"proposals": [self.prop.pk, self.prop3.pk]})
+        self.assertEqual(response.status_code, 200, response.json())
+        self.prop2.refresh_from_db()
+        self.assertEqual("voting", self.prop2.state)
+
+    def test_change_invalid_proposals(self):
+        poll = self.meeting.polls.create(
+            agenda_item=self.ai, method_name="majority", title="First"
+        )
+        poll.proposals.add(self.prop, self.prop2)
+        other_ai_prop = self.ai_private.proposals.create()
+        denied = self.ai.proposals.create(state="denied")
+        for pk in (other_ai_prop.pk, denied.pk):
+            response = self._patch(poll, {"proposals": [self.prop.pk, pk]})
+            self.assertEqual(response.status_code, 400, response.json())
+            self.assertIn("proposals", response.json())
+        self.assertEqual(
+            {self.prop.pk, self.prop2.pk},
+            set(poll.proposals.values_list("pk", flat=True)),
+        )
+
+    def test_change_invalid_settings(self):
+        poll = self.meeting.polls.create(
+            agenda_item=self.ai,
+            method_name="scottish_stv",
+            title="STV",
+            settings={"winners": 1},
+        )
+        poll.proposals.add(self.prop, self.prop2)
+        # Not enough proposals for 2 winners: rolled back
+        response = self._patch(poll, {"settings": {"winners": 2}, "title": "New"})
+        self.assertEqual(response.status_code, 400, response.json())
+        response = self._patch(poll, {"settings": {"winners": 0}})
+        self.assertEqual(response.status_code, 400, response.json())
+        self.assertIn("settings", response.json())
+        poll.refresh_from_db()
+        self.assertEqual(1, poll.settings.winners)
+        self.assertEqual("STV", poll.title)
+
+    def test_change_not_allowed_when_ongoing(self):
+        poll = self.meeting.polls.create(
+            agenda_item=self.ai, method_name="simple", title="First", state="ongoing"
+        )
+        response = self._patch(poll, {"title": "Nope"})
+        self.assertEqual(response.status_code, 403)
+
     def test_transition_without_register(self):
         self.meeting.er_policy_name = "er.manual_create"  # invalid policy name
         self.meeting.save()
