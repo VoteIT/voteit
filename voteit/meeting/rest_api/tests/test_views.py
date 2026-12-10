@@ -587,19 +587,35 @@ class MeetingGroupViewSetTests(APITestCase):
         ):
             func(*params)
 
+    def _assert_blocked(self, response, **counts):
+        self.assertEqual(400, response.status_code)
+        data = response.json()
+        self.assertEqual("group_delete_blocked", data["code"])
+        self.assertEqual(
+            {"proposals": 0, "discussion_posts": 0, "delegations": 0, **counts},
+            data["blocked"],
+        )
+
     def test_delete_with_related_proposal_no_author(self):
         self.meeting_group.proposals.create()
         self.client.force_login(self.moderator)
         url = reverse("meeting-groups-detail", kwargs={"pk": self.meeting_group.pk})
         response = self.client.delete(url)
-        self.assertContains(response, "referenced by proposals", status_code=400)
+        self._assert_blocked(response, proposals=1)
 
     def test_delete_with_related_proposal_as_group(self):
         self.meeting_group.proposals.create(as_group=True)
         self.client.force_login(self.moderator)
         url = reverse("meeting-groups-detail", kwargs={"pk": self.meeting_group.pk})
         response = self.client.delete(url)
-        self.assertContains(response, "referenced by proposals", status_code=400)
+        self._assert_blocked(response, proposals=1)
+
+    def test_delete_with_related_discussion_post_as_group(self):
+        self.meeting_group.discussions.create(as_group=True, author=self.moderator)
+        self.client.force_login(self.moderator)
+        url = reverse("meeting-groups-detail", kwargs={"pk": self.meeting_group.pk})
+        response = self.client.delete(url)
+        self._assert_blocked(response, discussion_posts=1)
 
     def test_delete_with_related_proposal_with_author(self):
         proposal = self.meeting_group.proposals.create(author=self.moderator)
@@ -615,9 +631,41 @@ class MeetingGroupViewSetTests(APITestCase):
         self.client.force_login(self.moderator)
         url = reverse("meeting-groups-detail", kwargs={"pk": self.meeting_group.pk})
         response = self.client.delete(url)
-        self.assertContains(
-            response, "has a relation to another group", status_code=403
+        self._assert_blocked(response, delegations=1)
+
+    def test_delete_info(self):
+        self.meeting_group.proposals.create(as_group=True)
+        self.meeting_group.proposals.create(author=self.moderator)
+        self.meeting.groups.create(delegate_to=self.meeting_group, groupid="three")
+        self.client.force_login(self.moderator)
+        url = reverse(
+            "meeting-groups-delete-info", kwargs={"pk": self.meeting_group.pk}
         )
+        response = self.client.get(url)
+        self.assertEqual(200, response.status_code)
+        self.assertEqual(
+            {
+                "blocked": {"proposals": 1, "discussion_posts": 0, "delegations": 1},
+                "detach": {"proposals": 1, "discussion_posts": 0},
+            },
+            response.json(),
+        )
+
+    def test_delete_info_permission(self):
+        url = reverse(
+            "meeting-groups-delete-info", kwargs={"pk": self.meeting_group.pk}
+        )
+        for func, params in run_permission_tests(
+            self,
+            url=url,
+            method="get",
+            expected=[
+                (self.moderator, 200),
+                (self.anon, 404),
+                (self.participant, 403),
+            ],
+        ):
+            func(*params)
 
     def test_delete_archived_meeting(self):
         self.meeting.archive()
@@ -688,20 +736,48 @@ class MeetingGroupViewSetTests(APITestCase):
     def test_bulk_delete_no_proposals(self):
         response = self._mk_bulk_delete_request()
         self.assertEqual(200, response.status_code)
-        self.assertEqual({"deleted": 2}, response.json())
+        self.assertEqual({"deleted": 2, "skipped": []}, response.json())
 
     def test_bulk_delete_with_personal_proposal(self):
-        # Note, this protection may get dropped in future.
+        proposal = self.meeting_group.proposals.create(author=self.moderator)
+        response = self._mk_bulk_delete_request()
+        self.assertEqual(200, response.status_code)
+        self.assertEqual({"deleted": 2, "skipped": []}, response.json())
+        proposal.refresh_from_db()
+        self.assertIsNone(proposal.meeting_group_id)
+
+    def test_bulk_delete_with_proposal_without_author(self):
         self.meeting_group.proposals.create()
         response = self._mk_bulk_delete_request()
-        self.assertEqual(400, response.status_code)
-        self.assertIn("pks", response.json())
+        self.assertEqual(200, response.status_code)
+        self.assertEqual(1, response.json()["deleted"])
+        self.assertEqual(
+            [
+                {
+                    "pk": self.meeting_group.pk,
+                    "title": "one",
+                    "blocked": {
+                        "proposals": 1,
+                        "discussion_posts": 0,
+                        "delegations": 0,
+                    },
+                }
+            ],
+            response.json()["skipped"],
+        )
 
     def test_bulk_delete_with_group_proposal(self):
         self.meeting_group.proposals.create(as_group=True)
         response = self._mk_bulk_delete_request()
-        self.assertEqual(400, response.status_code)
-        self.assertIn("pks", response.json())
+        self.assertEqual(200, response.status_code)
+        self.assertEqual(1, response.json()["deleted"])
+        self.assertEqual(
+            [self.meeting_group.pk], [s["pk"] for s in response.json()["skipped"]]
+        )
+        self.assertTrue(MeetingGroup.objects.filter(pk=self.meeting_group.pk).exists())
+        self.assertFalse(
+            MeetingGroup.objects.filter(pk=self.meeting_group_two.pk).exists()
+        )
 
 
 class BulkCreateMeetingGroupsTests(APITestCase):

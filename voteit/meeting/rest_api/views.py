@@ -269,28 +269,67 @@ class MeetingRolesViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
         )
 
 
-def _detach_group_if_safe(group: MeetingGroup) -> None:
-    """Null out meeting_group on proposals/discussions that are safe to detach.
+GROUP_DELETE_BLOCKED = "group_delete_blocked"
 
-    Raises ValidationError if any reference has as_group=True or no author,
-    since those records were explicitly posted on behalf of the group.
+
+def get_group_delete_info(group: MeetingGroup) -> dict:
+    """What stands in the way of deleting a group, and what deleting it would detach.
+
+    Proposals and discussion posts posted as the group, or without an author, block
+    deletion: they were posted on behalf of the group. So do other groups delegating
+    to it. Content that a user posted tagged with the group is detached instead.
+    """
+    blocking = Q(as_group=True) | Q(author_id=None)
+    blocked_proposals = group.proposals.filter(blocking).count()
+    blocked_discussions = group.discussions.filter(blocking).count()
+    return {
+        "blocked": {
+            "proposals": blocked_proposals,
+            "discussion_posts": blocked_discussions,
+            "delegations": group.delegations_from.count(),
+        },
+        "detach": {
+            "proposals": group.proposals.count() - blocked_proposals,
+            "discussion_posts": group.discussions.count() - blocked_discussions,
+        },
+    }
+
+
+def _is_blocked(info: dict) -> bool:
+    return any(info["blocked"].values())
+
+
+def _blocked_response(info: dict) -> Response:
+    # A plain response, since ValidationError would turn the counts into strings
+    return Response(
+        {
+            "code": GROUP_DELETE_BLOCKED,
+            "detail": "Meeting group is author of proposals and/or discussion posts, "
+            "or other groups delegate to it. Clear that first.",
+            "blocked": info["blocked"],
+        },
+        status=400,
+    )
+
+
+def _delete_group(group: MeetingGroup) -> dict | None:
+    """Detach content and delete the group. Returns the blocking info instead if it can't be deleted.
 
     Important: Discussions and Proposals won't be transmitted to frontend,
     but deleting groups is quite uncommon
     so we don't care in this case.
     """
-    if group.proposals.filter(Q(as_group=True) | Q(author_id=None)).exists():
-        raise ValidationError(
-            "Meeting group is referenced by proposals that were posted as group or have no author. "
-            "Clear those references first."
-        )
-    if group.discussions.filter(Q(as_group=True) | Q(author_id=None)).exists():
-        raise ValidationError(
-            "Meeting group is referenced by discussion posts that were posted as group or have no author. "
-            "Clear those references first."
-        )
-    group.proposals.all().update(meeting_group=None)
-    group.discussions.all().update(meeting_group=None)
+    info = get_group_delete_info(group)
+    if _is_blocked(info):
+        return info
+    try:
+        with transaction.atomic():
+            group.proposals.all().update(meeting_group=None)
+            group.discussions.all().update(meeting_group=None)
+            group.delete()
+    except RestrictedError:
+        # Something got in the way between checking and deleting
+        return get_group_delete_info(group)
 
 
 @router.register("meeting-groups", basename="meeting-groups")
@@ -302,6 +341,7 @@ class MeetingGroupViewSet(VerboseAutoPermissionViewSetMixin, ModelViewSet):
         "retrieve": None,
         "bulk_create": None,  # Meeting field restricts to moderators
         "bulk_delete": None,  # Meeting field restricts to upcoming + moderators
+        "delete_info": "delete",
     }
 
     def get_serializer_class(self):
@@ -355,28 +395,16 @@ class MeetingGroupViewSet(VerboseAutoPermissionViewSetMixin, ModelViewSet):
         serializer.is_valid(raise_exception=True)
         groups = serializer.validated_data["groups"]
         deleted_count = 0
-        restricted = []
+        skipped = []
         for group in groups:
-            try:
-                _detach_group_if_safe(group)
-                group.delete()
+            info = _delete_group(group)
+            if info is None:
                 deleted_count += 1
-            except (ValidationError, RestrictedError):
-                restricted.append(group.title)
-        if restricted:
-            shown = restricted[:3]
-            label = ", ".join(f'"{t}"' for t in shown)
-            if len(restricted) > 3:
-                label += f" and {len(restricted) - 3} more"
-            raise ValidationError(
-                {
-                    "pks": [
-                        f"Meeting group(s) {label} are author of proposals and/or discussion posts or "
-                        "have a relation to another group. Clear that first."
-                    ]
-                }
-            )
-        return Response({"deleted": deleted_count})
+            else:
+                skipped.append(
+                    {"pk": group.pk, "title": group.title, "blocked": info["blocked"]}
+                )
+        return Response({"deleted": deleted_count, "skipped": skipped})
 
     @transaction.atomic
     def create(self, request, *args, **kwargs):
@@ -388,15 +416,14 @@ class MeetingGroupViewSet(VerboseAutoPermissionViewSetMixin, ModelViewSet):
 
     @transaction.atomic
     def destroy(self, request, *args, **kwargs):
-        group = self.get_object()
-        _detach_group_if_safe(group)
-        try:
-            group.delete()
-        except RestrictedError as exc:
-            raise PermissionDenied(
-                "Meeting group has a relation to another group. Clear that first."
-            ) from exc
+        info = _delete_group(self.get_object())
+        if info is not None:
+            return _blocked_response(info)
         return Response(status=204)
+
+    @action(methods=["get"], detail=True, url_path="delete-info")
+    def delete_info(self, request, pk=None):
+        return Response(get_group_delete_info(self.get_object()))
 
 
 @router.register("group-memberships", basename="group-memberships")

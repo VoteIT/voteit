@@ -13,6 +13,11 @@
   to stay.
 - **Updates keep the author**: An update that doesn't send `author` keeps the existing author. Before, a moderator
   editing only the body of a proposal or discussion post became its author.
+- **Deleting meeting groups**: A delete blocked by proposals or discussion posts posted as the group (or without
+  author), or by other groups delegating to it, answers 400 with `code: "group_delete_blocked"` and the counts in
+  `blocked`. Before, the delegation case answered 403. `GET /api/meeting-groups/<pk>/delete-info/` reports what
+  blocks a delete and how many proposals and posts would lose their group. `bulk-delete` deletes the groups it can
+  and lists the rest in `skipped`, instead of deleting none. VoteIT/voteit_frontend#274
 - **Proposal ID policies removed**: The policy registry and `Meeting.proposal_id_policy_name` are gone, replaced by
   plain functions in `voteit/proposal/app/proposal_id/userid.py`. Dialects no longer take `proposal_id_policy_name`.
 
