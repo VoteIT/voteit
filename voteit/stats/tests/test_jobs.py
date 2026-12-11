@@ -119,14 +119,16 @@ class PopulateJobTests(TestCase):
         self.assertEqual(entry.accepted_invitation_count, 3)
 
     def test_online_duration(self):
+        # Fixed at noon UTC, so connected_at doesn't land on the day before
+        now = timezone.now().replace(hour=12, minute=0, second=0, microsecond=0)
         for user in (self.moderator, self.participant, self.outsider):
             with set_actor(user):
                 Connection.objects.create(
                     user_id=user.pk,
-                    connected_at=timezone.now() - timedelta(minutes=30),
-                    last_action=timezone.now(),
+                    connected_at=now - timedelta(minutes=30),
+                    last_action=now,
                 )
-        entry = self._do_job()
+        entry = self._do_job(now)
         self.assertEqual(entry.connection_count, 2)
         self.assertEqual(entry.online_duration.seconds, 3600)
         self.assertEqual(entry.mean_online_duration.seconds, 1800)
