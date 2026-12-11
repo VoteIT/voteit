@@ -131,6 +131,42 @@ The moderator role can't be changed this way:
     ... ).status_code
     400
 
+## Agenda items
+
+`GET /token-api/agenda-items/` lists the agenda for the key's meeting. Private
+items are moderator-only drafts and are never exposed.
+
+    >>> agenda_obj, agenda_key = MeetingAPIKey.objects.create_key(
+    ...     name="Signage key",
+    ...     scopes=["agenda_items.*"],
+    ...     meeting=meeting,
+    ...     user=create_api_key_user(meeting),
+    ... )
+    >>> _ = meeting.agenda_items.create(title="Opening", state="closed")
+    >>> _ = meeting.agenda_items.create(title="Budget", state="ongoing")
+    >>> _ = meeting.agenda_items.create(title="Elections", state="upcoming")
+    >>> _ = meeting.agenda_items.create(title="Draft", state="private")
+    >>> client.credentials(HTTP_AUTHORIZATION=f"Api-Key {agenda_key}")
+    >>> agenda_url = reverse("token-api:agenda-items-list")
+    >>> [x["title"] for x in client.get(agenda_url).json()]
+    ['Opening', 'Budget', 'Elections']
+
+Filter with `state`, comma-separated to match any of them. `private` isn't a
+valid choice:
+
+    >>> [x["title"] for x in client.get(agenda_url, {"state": "ongoing,upcoming"}).json()]
+    ['Budget', 'Elections']
+    >>> client.get(agenda_url, {"state": "private"}).status_code
+    400
+
+`?state=ongoing` is how a display finds what is being handled right now. Nothing
+in VoteIT enforces that only one item is ongoing at a time, so it can match
+several -- normally one:
+
+    >>> _ = meeting.agenda_items.create(title="Any other business", state="ongoing")
+    >>> [x["title"] for x in client.get(agenda_url, {"state": "ongoing"}).json()]
+    ['Budget', 'Any other business']
+
 ## Revoking a key
 
 Call `DELETE /api/meeting-api-token/{prefix}/` as a meeting moderator.
