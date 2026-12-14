@@ -311,6 +311,20 @@ class RemovedUserProposalIDsTests(TestCase):
         self.assertEqual("board-1", as_group.prop_id)
         self.assertEqual("old-1", moved.prop_id)
 
+    def test_keeps_truncated_and_slugified_group_ids(self):
+        for groupid in ("a" * 60, "The Board"):
+            with self.subTest(groupid=groupid):
+                group = MeetingGroup.objects.create(
+                    meeting=self.meeting, groupid=groupid, title=groupid
+                )
+                # Generated prop_id
+                prop = self._prop("", meeting_group=group, as_group=True)
+                prop_id = prop.prop_id
+                self.assertFalse(prop_id.startswith(groupid))
+                self._anonymise()
+                prop.refresh_from_db()
+                self.assertEqual(prop_id, prop.prop_id)
+
     def test_renames_hashtags_in_meeting(self):
         self._prop("eva-1")
         body = f"<p>{mk_hashtag('eva-1')} {mk_hashtag('eva-10')}</p>"

@@ -357,6 +357,7 @@ def rename_proposal_ids(user) -> int:
     from django.contrib.contenttypes.models import ContentType
 
     from voteit.meeting.models import MeetingGroup
+    from voteit.proposal.app.proposal_id import prop_id_base
     from voteit.proposal.models import Proposal
 
     language = (
@@ -378,10 +379,12 @@ def rename_proposal_ids(user) -> int:
         return 0
     meeting_pks = {prop.meeting for prop in proposals}
     group_patterns = defaultdict[int, list[re.Pattern]](list)
-    for meeting_pk, groupid in MeetingGroup.objects.filter(
-        meeting_id__in=meeting_pks
-    ).values_list("meeting_id", "groupid"):
-        group_patterns[meeting_pk].append(re.compile(rf"^{re.escape(groupid)}-\d+$"))
+    for group in MeetingGroup.objects.filter(meeting_id__in=meeting_pks):
+        # Slugified and truncated like in the IDs, None if nothing is left
+        if group_base := prop_id_base(meeting_group=group, as_group=True):
+            group_patterns[group.meeting_id].append(
+                re.compile(rf"^{re.escape(group_base)}-\d+$")
+            )
     count = 0
     proposal_ct = ContentType.objects.get_for_model(Proposal)
     for meeting_pk, group in groupby(proposals, key=attrgetter("meeting")):
