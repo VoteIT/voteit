@@ -13,6 +13,7 @@ from voteit.core.rules import is_not_finished
 from voteit.meeting.models import Meeting
 from voteit.meeting.rules import is_moderator
 from voteit.meeting.rules import is_potential_voter
+from voteit.meeting.rules import meeting_not_archived
 from voteit.meeting.rules import meeting_upcoming_ongoing
 from voteit.poll.models import ElectoralRegister
 from voteit.poll.models import Poll
@@ -48,13 +49,14 @@ def is_vote_owner(user: AbstractUser, vote: Vote):
 def polls_context_not_archived(
     user: AbstractUser, instance: Poll | AgendaItem | Meeting
 ):
-    """This is a special case where polls without agenda items are checked against meeting instead"""
-    if isinstance(instance, Poll):
-        if instance.agenda_item is not None:
-            return is_not_archived(user, instance.agenda_item)
-        return is_not_archived(user, instance.meeting)
-    else:
-        return is_not_archived(user, instance)
+    """
+    Neither the meeting nor the agenda item, if any, is archived. Both are checked since
+    agenda items keep their state while the meeting is archiving or deleting.
+    """
+    context = instance.agenda_item if isinstance(instance, Poll) else instance
+    return meeting_not_archived(user, instance) and (
+        context is None or is_not_archived(user, context)
+    )
 
 
 @predicate
@@ -73,7 +75,10 @@ rules.add_perm(
     Poll.get_perm(PERM.ADD),
     is_moderator & polls_context_not_closed & polls_context_not_archived,
 )  # Checked against meeting or agenda item.
-rules.add_perm(Poll.get_perm(PERM.CHANGE), is_poll_in_permissive_state & is_moderator)
+rules.add_perm(
+    Poll.get_perm(PERM.CHANGE),
+    is_poll_in_permissive_state & is_moderator & polls_context_not_archived,
+)
 rules.add_perm(Poll.get_perm(PERM.DELETE), is_moderator & polls_context_not_archived)
 rules.add_perm(
     Poll.get_perm(PERM.CHANGE_STATE), is_moderator & polls_context_not_archived

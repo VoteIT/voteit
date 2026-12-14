@@ -340,6 +340,33 @@ class PollViewSetTests(APITestCase):
         self.prop2.refresh_from_db()
         self.assertEqual("voting", self.prop2.state)
 
+    def test_change_archiving_meeting(self):
+        poll = self.meeting.polls.create(
+            agenda_item=self.ai, method_name="majority", title="Upcoming"
+        )
+        poll.proposals.add(self.prop, self.prop2)
+        poll.upcoming(force=True)
+        poll.save()
+        self.meeting.state = "ongoing"
+        self.meeting.sm.send("close", user=self.moderator)
+        self.meeting.request_archiving(user=self.moderator)
+        self.meeting.save()
+        response = self._patch(poll, {"proposals": [self.prop.pk, self.prop3.pk]})
+        self.assertEqual(response.status_code, 403, response.json())
+        poll.refresh_from_db()
+        self.assertEqual("upcoming", poll.state)
+        self.assertEqual(
+            {self.prop.pk, self.prop2.pk},
+            set(poll.proposals.values_list("pk", flat=True)),
+        )
+        for prop, state in (
+            (self.prop, "voting"),
+            (self.prop2, "voting"),
+            (self.prop3, "published"),
+        ):
+            prop.refresh_from_db()
+            self.assertEqual(state, prop.state)
+
     def test_change_invalid_proposals(self):
         poll = self.meeting.polls.create(
             agenda_item=self.ai, method_name="majority", title="First"

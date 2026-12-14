@@ -5,6 +5,7 @@ from voteit.agenda.statemachines import AgendaItemStateMachine
 from voteit.core import PERM
 from voteit.meeting.roles import ROLE_MODERATOR
 from voteit.meeting.roles import ROLE_PARTICIPANT
+from voteit.meeting.statemachines import MeetingStateMachine
 from voteit.poll.models import Poll
 from voteit.poll.models import ElectoralRegister
 from voteit.poll.models import Vote
@@ -100,6 +101,53 @@ class PollRulesTests(TestCase):
         self.assertFalse(self.outsider.has_perm(CHANGE, self.poll))
         self.assertFalse(self.voter_user.has_perm(CHANGE, self.poll))
         self.assertFalse(self.moderator.has_perm(CHANGE, self.poll))
+
+    def test_change_poll_archived_ai(self):
+        self.poll.upcoming(force=True)
+        self.poll.save()
+        self.ai.archive()
+        self.ai.save()
+        self.poll.refresh_from_db()
+        self.assertEqual("upcoming", self.poll.state)
+        self.assertFalse(self.moderator.has_perm(Poll.get_perm(PERM.CHANGE), self.poll))
+
+    def test_change_poll_archived_meeting(self):
+        self.poll.upcoming(force=True)
+        self.poll.save()
+        self.meeting.archive()
+        self.meeting.save()
+        self.poll.refresh_from_db()
+        # Archiving doesn't touch the poll
+        self.assertEqual("upcoming", self.poll.state)
+        self.assertFalse(self.moderator.has_perm(Poll.get_perm(PERM.CHANGE), self.poll))
+
+    def test_meeting_archived_but_not_ai(self):
+        """Agenda items keep their state while the meeting is archiving or deleting."""
+        for state in sorted(MeetingStateMachine.archived_states):
+            self.meeting.state = state
+            self.meeting.save()
+            self.poll.refresh_from_db()
+            self.ai.refresh_from_db()
+            self.assertEqual("upcoming", self.ai.state)
+            for perm, context in (
+                (PERM.ADD, self.ai),
+                (PERM.CHANGE, self.poll),
+                (PERM.DELETE, self.poll),
+                (PERM.CHANGE_STATE, self.poll),
+            ):
+                with self.subTest(state=state, perm=perm):
+                    self.assertFalse(
+                        self.moderator.has_perm(Poll.get_perm(perm), context)
+                    )
+
+    def test_change_poll_without_ai(self):
+        CHANGE = Poll.get_perm(PERM.CHANGE)
+        poll = self.meeting.polls.create(method_name="simple")
+        self.assertTrue(self.moderator.has_perm(CHANGE, poll))
+        self.meeting.archive()
+        self.meeting.save()
+        poll.refresh_from_db()
+        self.assertFalse(self.moderator.has_perm(CHANGE, poll))
 
     def test_delete_poll_upcoming(self):
         self.poll.upcoming(force=True)

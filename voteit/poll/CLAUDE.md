@@ -160,7 +160,10 @@ longer in the ER), `post_save`, and auditlog. Auditlog masks vote content anyway
 
 Defined in `rules.py` using the `rules` library. Key predicates:
 
-- `poll.add` / `poll.change_state`: requires `ROLE_MODERATOR`
+- `poll.add` / `poll.change` / `poll.delete` / `poll.change_state`: requires `ROLE_MODERATOR`, and that neither the
+  meeting nor the agenda item is archived (`polls_context_not_archived`). Both are checked, since agenda items keep
+  their state while the meeting is `archiving` or `deleting`.
+- `poll.change`: the poll must also be `private` or `upcoming`
 - `vote.add`: poll must be `ongoing` and user must be in the electoral register
 - `vt.add` (vote transfer): requires `ROLE_POTENTIAL_VOTER` or moderator, meeting must be upcoming/ongoing, and vote transfers must be enabled on the meeting
 

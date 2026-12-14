@@ -7,6 +7,10 @@
   poll's agenda item or already in the poll, and the poll method's start check must pass. In an upcoming poll, added
   proposals are locked for voting and removed ones published again, unless another upcoming or ongoing poll holds
   them.
+- **Polls in archived meetings**: Moderators can no longer change a private or upcoming poll when its meeting or agenda
+  item is archived. Adding, changing, deleting and changing state of polls is also blocked while the meeting is
+  `archiving` or `deleting`. Before, only the agenda item was checked, and it keeps its state until the meeting is
+  fully archived.
 - **Missing poll settings**: Creating or changing a poll without settings that its method requires, like `winners` for
   `scottish_stv`, answers 400. Before, the poll was created and the request failed with a 500.
 - **New prop_id on author change**: Changing a proposal's author, meeting group or `as_group` gives it a prop_id
