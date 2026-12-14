@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **Feature** - The token API exposes the agenda at `/token-api/agenda-items/`: `list` and `retrieve`, read-only
+  and with private items excluded. `?state=ongoing` gives the items currently being handled, and the filter takes
+  comma-separated states. Scopes are per action, `agenda_items.list` and `agenda_items.retrieve`.
+
 ## 1.9.0 (2026-12-02)
 
 - **Meeting activity per year**: `MeetingStats.yearly_activity` counts log entries per year, kept after
@@ -49,7 +55,6 @@
 - **Bugfix** - With the "Automatic always" electoral register policy, users who became potential voters
   while the meeting was upcoming or closed got no voting rights once it started. The register is now updated
   when the meeting becomes ongoing.
-
 
 ## 1.6.2 (2026-11-09)
 
