@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.12"
 resolution-markers = [
     "python_full_version >= '3.15' and platform_python_implementation != 'PyPy' and sys_platform != 'win32'",
@@ -11,7 +11,7 @@ supported-markers = [
 ]
 
 [options]
-exclude-newer = "2026-12-11T15:51:47.274989Z"
+exclude-newer = "0001-01-01T00:00:00Z" # This has no effect and is included for backwards compatibility when using relative exclude-newer values.
 exclude-newer-span = "P3D"
 
 [options.exclude-newer-package]
@@ -32,8 +32,8 @@ name = "anyio"
 version = "4.16.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "idna", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "typing-extensions", marker = "python_full_version < '3.15' and platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "idna" },
+    { name = "typing-extensions", marker = "python_full_version < '3.15'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/a1/98/7e457a3b014976887a050561955c0b76e1e7e2d6e27b78ecef2ef80518f2/anyio-4.16.0.tar.gz", hash = "sha256:59bb03251907983d1603d27c3087ddb1e93299ea2163adcdba37899a4fb12ffb", size = 310971, upload-time = "2026-11-01T11:20:07.282Z" }
 wheels = [
@@ -72,14 +72,14 @@ name = "autobahn"
 version = "26.11.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "cbor2", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "cffi", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "cryptography", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "hyperlink", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "msgpack", marker = "platform_python_implementation == 'CPython' and sys_platform != 'win32'" },
-    { name = "txaio", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "u-msgpack-python", marker = "platform_python_implementation != 'CPython' and platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "ujson", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "cbor2" },
+    { name = "cffi" },
+    { name = "cryptography" },
+    { name = "hyperlink" },
+    { name = "msgpack", marker = "platform_python_implementation == 'CPython'" },
+    { name = "txaio" },
+    { name = "u-msgpack-python", marker = "platform_python_implementation != 'CPython'" },
+    { name = "ujson" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/48/ed/60f8f640591e62f4adf3441a950e917a4700a9703b24be287b8d9713b713/autobahn-26.11.2.tar.gz", hash = "sha256:01565594de3e1d1aaec7145ef7d6d67ec1c1f51412f6aa426e33f8b787b17bef", size = 14383351, upload-time = "2026-11-25T20:21:45.538Z" }
 wheels = [
@@ -114,8 +114,8 @@ name = "beautifulsoup4"
 version = "4.15.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "soupsieve", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "typing-extensions", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "soupsieve" },
+    { name = "typing-extensions" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/43/65/318323f98dbee45d42dff61d8f047181bc6f2268a9068cfad035a46be5af/beautifulsoup4-4.15.0.tar.gz", hash = "sha256:288e3ca7d54b06f2ac191970bc275c1939cb46d450b255bf6718b04aa37ab4f7", size = 632571, upload-time = "2026-06-07T16:44:20.453Z" }
 wheels = [
@@ -197,7 +197,7 @@ name = "bs4"
 version = "0.0.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "beautifulsoup4", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "beautifulsoup4" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/c9/aa/4acaf814ff901145da37332e05bb510452ebed97bc9602695059dd46ef39/bs4-0.0.2.tar.gz", hash = "sha256:a48685c58f50fe127722417bae83fe6badf500d54b55f7e39ffe43b798653925", size = 698, upload-time = "2024-01-17T18:15:47.371Z" }
 wheels = [
@@ -257,7 +257,7 @@ name = "cffi"
 version = "2.1.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "pycparser", marker = "implementation_name != 'PyPy' and platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "pycparser", marker = "implementation_name != 'PyPy'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/9e/ef/008a1939e372c06329a3fce4279c02f328488f3526744906eeec3da7ad5f/cffi-2.1.1.tar.gz", hash = "sha256:dd31f52ea1086513bb9df30f8fcee9b8918323ae067a3d5b78bc826a000712be", size = 530807, upload-time = "2026-08-03T21:21:18.939Z" }
 wheels = [
@@ -333,8 +333,8 @@ name = "channels"
 version = "4.3.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "asgiref", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "django", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "asgiref" },
+    { name = "django" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/74/92/b18d4bb54d14986a8b35215a1c9e6a7f9f4d57ca63ac9aee8290ebb4957d/channels-4.3.2.tar.gz", hash = "sha256:f2bb6bfb73ad7fb4705041d07613c7b4e69528f01ef8cb9fb6c21d9295f15667", size = 27023, upload-time = "2025-11-20T15:13:05.102Z" }
 wheels = [
@@ -346,10 +346,10 @@ name = "channels-redis"
 version = "4.3.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "asgiref", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "channels", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "msgpack", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "redis", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "asgiref" },
+    { name = "channels" },
+    { name = "msgpack" },
+    { name = "redis" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/ab/69/fd3407ad407a80e72ca53850eb7a4c306273e67d5bbb71a86d0e6d088439/channels_redis-4.3.0.tar.gz", hash = "sha256:740ee7b54f0e28cf2264a940a24453d3f00526a96931f911fcb69228ef245dd2", size = 31440, upload-time = "2025-07-22T13:48:46.087Z" }
 wheels = [
@@ -361,7 +361,7 @@ name = "chanx"
 version = "2.15.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "pydantic", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "pydantic" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/50/40/0815e49f1e39b9547e6e3981ae94df6b0e046166b9d86bc76ac9c6caa028/chanx-2.15.1.tar.gz", hash = "sha256:477f063c2950b9e9ebbe23790e965aed8b51b520a674f925c15fd2d61b2c4e7d", size = 96029, upload-time = "2026-12-02T17:50:17.222Z" }
 wheels = [
@@ -370,19 +370,19 @@ wheels = [
 
 [package.optional-dependencies]
 channels = [
-    { name = "channels", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "django", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "djangorestframework", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "pyhumps", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "structlog", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "typing-extensions", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "channels" },
+    { name = "django" },
+    { name = "djangorestframework" },
+    { name = "pyhumps" },
+    { name = "structlog" },
+    { name = "typing-extensions" },
 ]
 cli = [
-    { name = "click", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "httpx", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "jinja2", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "pyyaml", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "websockets", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "click" },
+    { name = "httpx" },
+    { name = "jinja2" },
+    { name = "pyyaml" },
+    { name = "websockets" },
 ]
 
 [[package]]
@@ -620,7 +620,7 @@ name = "croniter"
 version = "7.0.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "python-dateutil", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "python-dateutil" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/54/17/3c60d4cf8c8768f8a116328f94ddb2f205e64d5afbb1bcb85f315bfbbf42/croniter-7.0.0.tar.gz", hash = "sha256:a0b2568303c774f6a4ea2d4ce2e72b1ee911029c7070d64a1befe05cdb107f5a", size = 191123, upload-time = "2026-11-09T06:52:40.106Z" }
 wheels = [
@@ -632,7 +632,7 @@ name = "cryptography"
 version = "51.0.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "cffi", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "cffi" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/e5/a7/3c9b78fd33e9c264b88fb9233dba784eb3516c892386b404f93e4cb5c68b/cryptography-51.0.1.tar.gz", hash = "sha256:1f763c5bcb70bd3edcf94ba085ea576de3e1f8ca77703b7c06838a67762d7483", size = 909613, upload-time = "2026-12-04T04:10:42.507Z" }
 wheels = [
@@ -696,9 +696,9 @@ name = "daphne"
 version = "4.2.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "asgiref", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "autobahn", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "twisted", extra = ["tls"], marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "asgiref" },
+    { name = "autobahn" },
+    { name = "twisted", extra = ["tls"] },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/ed/23/81d442839029f3f343e536650ee49dbfb5a444520876fadb5b5f19f33c02/daphne-4.2.3.tar.gz", hash = "sha256:1c458f81926b37301cadc8ec1b6316d9a5db53fba061fc4826610395fe5d5c81", size = 47898, upload-time = "2026-07-21T13:15:19.753Z" }
 wheels = [
@@ -728,8 +728,8 @@ name = "django"
 version = "5.2.20"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "asgiref", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "sqlparse", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "asgiref" },
+    { name = "sqlparse" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/f3/8d/6acf296dc3bbc421d0f6b763aea6921083ae531e1c9a2b6840c1c8f3ce21/django-5.2.20.tar.gz", hash = "sha256:37a2895b4039ad388ffc8fb62603aba497b0c2fe884eb40ead3e8ad7a3ccad57", size = 10975285, upload-time = "2026-12-02T12:55:10.943Z" }
 wheels = [
@@ -741,8 +741,8 @@ name = "django-auditlog"
 version = "3.4.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "django", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "python-dateutil", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "django" },
+    { name = "python-dateutil" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/c0/59/7439889cd3ccff70436bb30b11d7d5d1297396c3a56877fa91153105b1a9/django_auditlog-3.4.2.tar.gz", hash = "sha256:c4682982f2a7e18867a0893b4242fcc1608ed8256a1ddf885b5f80120addc2a3", size = 93937, upload-time = "2026-11-08T14:55:07.21Z" }
 wheels = [
@@ -754,7 +754,7 @@ name = "django-controlcenter"
 version = "0.3.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "django-pkgconf", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "django-pkgconf" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/84/1e/047466fec2635c180bdbd59de1a09f3c986f95b294df919f5dcd293e573d/django_controlcenter-0.3.3.tar.gz", hash = "sha256:ffc982455a54c79c98df70180c549c79ba067f74f208cc9657418a7fc735aa6c", size = 120173, upload-time = "2025-03-25T19:41:32.704Z" }
 wheels = [
@@ -766,7 +766,7 @@ name = "django-filter"
 version = "26.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "django", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "django" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/07/ee/c0f950fe24f3e0b69d054ad957f9229632b50bdc78e968f966d8b4efe16a/django_filter-26.2.tar.gz", hash = "sha256:fd5cc83995fbe9f5f07fb5dcda16fde0f04de1ecf8ef82628b6c0ec921b751af", size = 144828, upload-time = "2026-10-03T12:01:01.007Z" }
 wheels = [
@@ -781,7 +781,7 @@ resolution-markers = [
     "python_full_version < '3.14' and platform_python_implementation != 'PyPy' and sys_platform != 'win32'",
 ]
 dependencies = [
-    { name = "django", marker = "python_full_version < '3.14' and platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "django" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/81/8c/7093814ce82d29034d339bdf660f6bc0276ccf8c2a31be26fcb0e378caf7/django_hijack-3.7.9.tar.gz", hash = "sha256:b43fb47b2501e230a7343aaae94e1748ee628a16161916e1edc83a52b3924347", size = 14559, upload-time = "2026-10-01T22:00:39.353Z" }
 wheels = [
@@ -797,7 +797,7 @@ resolution-markers = [
     "python_full_version == '3.14.*' and platform_python_implementation != 'PyPy' and sys_platform != 'win32'",
 ]
 dependencies = [
-    { name = "django", marker = "python_full_version >= '3.14' and platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "django" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/bc/68/3bd6a863e94544b3cb6092001743588f92dc873036ed7a624385985b6b1f/django_hijack-3.8.1.tar.gz", hash = "sha256:7694ede6fc142907ebdf24ae249f5a13a16eff4419aebe4b84639b7cfd15b93b", size = 14868, upload-time = "2026-11-17T09:31:11.476Z" }
 wheels = [
@@ -809,7 +809,7 @@ name = "django-model-utils"
 version = "5.0.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "django", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "django" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/81/60/5e232c32a2c977cc1af8c70a38ef436598bc649ad89c2c4568454edde2c9/django_model_utils-5.0.0.tar.gz", hash = "sha256:041cdd6230d2fbf6cd943e1969318bce762272077f4ecd333ab2263924b4e5eb", size = 80559, upload-time = "2024-09-04T11:35:22.858Z" }
 wheels = [
@@ -827,9 +827,9 @@ name = "django-rq"
 version = "4.2.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "django", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "redis", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "rq", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "django" },
+    { name = "redis" },
+    { name = "rq" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/4e/de/333a4a89e6b74aa6c18eb189c3dd1fde17dbe7e8e1e9915033758a2dca72/django_rq-4.2.0.tar.gz", hash = "sha256:b1d6546f9f5446987dcc1146b5f9bd7c4343ad38551f984aefa8e331309b5364", size = 53480, upload-time = "2026-08-30T05:28:35.879Z" }
 wheels = [
@@ -841,8 +841,8 @@ name = "django-sql-utils"
 version = "0.7.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "django", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "sqlparse", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "django" },
+    { name = "sqlparse" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/c5/45/65af5fefdbee24221e50ec37eaa65d870c407171c5ba62aacbf338647f94/django_sql_utils-0.7.0.tar.gz", hash = "sha256:9371ff28eaf326836a7c52887259123cdd3fbffb7b738e42ae1a21258be0feb6", size = 15567, upload-time = "2023-09-28T15:29:32.516Z" }
 wheels = [
@@ -854,10 +854,10 @@ name = "django-stubs"
 version = "6.1.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "django", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "django-stubs-ext", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "types-pyyaml", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "typing-extensions", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "django" },
+    { name = "django-stubs-ext" },
+    { name = "types-pyyaml" },
+    { name = "typing-extensions" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/ff/8b/7526386c0ee5be4a8bb12796347eb9b260941d03be63f53a6fb2b5a6dfd2/django_stubs-6.1.3.tar.gz", hash = "sha256:ee74a2ac567dcfb99a135cc5d9f092ce9a56266b8b58431e608be1211a42f7a3", size = 348653, upload-time = "2026-12-05T18:38:21.022Z" }
 wheels = [
@@ -869,8 +869,8 @@ name = "django-stubs-ext"
 version = "6.1.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "django", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "typing-extensions", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "django" },
+    { name = "typing-extensions" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/fc/e7/d76c6260f4e6cd44c63779c297db9c54367995e70cc72d2ff9e3a21f09b2/django_stubs_ext-6.1.3.tar.gz", hash = "sha256:b6eda763b19f469a7baefc434b0a2bfea5cf5760be7c1cadc5d63a6f10f13091", size = 8245, upload-time = "2026-12-05T18:37:58.509Z" }
 wheels = [
@@ -882,7 +882,7 @@ name = "djangorestframework"
 version = "3.18.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "django", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "django" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/8d/b2/1cee76b188301f7d03169ca77fab2b3d3ec5d01b3469189f944af2d7f11a/djangorestframework-3.18.3.tar.gz", hash = "sha256:446a9b352e7eff630421ab3f2328bd2401b109a9470afa4a31189994911ed030", size = 923563, upload-time = "2026-10-06T21:33:51.521Z" }
 wheels = [
@@ -894,7 +894,7 @@ name = "djangorestframework-api-key"
 version = "3.1.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "packaging", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "packaging" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/95/d9/d187626f67eec3d8c7fb170009ffc323e70553dbac8832ca051f4c7e0a53/djangorestframework_api_key-3.1.0.tar.gz", hash = "sha256:7e9c88360933b3c46467d80645a50cf36697674c7856a737a1c674d570860ac9", size = 36922, upload-time = "2025-04-04T08:53:19.422Z" }
 wheels = [
@@ -906,9 +906,9 @@ name = "djangorestframework-stubs"
 version = "3.18.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "django-stubs", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "types-pyyaml", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "typing-extensions", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "django-stubs" },
+    { name = "types-pyyaml" },
+    { name = "typing-extensions" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/e5/9c/4b03ddfad674f1af89fed3d17638fd6e5893c2e5d33871689a135cbef5e3/djangorestframework_stubs-3.18.2.tar.gz", hash = "sha256:a8e009eee5e7c78c0a0a28cc69875bd1a44bde5499de085e52461479dc9522b1", size = 37849, upload-time = "2026-11-02T23:46:17.881Z" }
 wheels = [
@@ -929,8 +929,8 @@ name = "email-validator"
 version = "2.4.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "dnspython", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "idna", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "dnspython" },
+    { name = "idna" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/c0/4d/f5e9d9de19f4b8f9e33d802fe3efb0ef96e88d4d6d45d604f335bef2f1ef/email_validator-2.4.0.tar.gz", hash = "sha256:be487bc50bc3bd832a98515a55a15649d9bec06d954fa178663190714b6c4ee1", size = 55168, upload-time = "2026-11-14T20:21:28.125Z" }
 wheels = [
@@ -951,8 +951,8 @@ name = "fakeredis"
 version = "2.41.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "redis", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "sortedcontainers", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "redis" },
+    { name = "sortedcontainers" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/8e/74/1d78df11d3c168a7fe4e11315e77b762c1f89b8ddeaeb0f0486c55fd64cd/fakeredis-2.41.0.tar.gz", hash = "sha256:a10d97197e6c6e9e98affc10abba9fb0efa9bc5671bbc425dca7f47063c2c577", size = 351444, upload-time = "2026-11-23T14:47:49.136Z" }
 wheels = [
@@ -973,12 +973,12 @@ name = "flask"
 version = "3.1.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "blinker", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "click", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "itsdangerous", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "jinja2", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "markupsafe", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "werkzeug", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "blinker" },
+    { name = "click" },
+    { name = "itsdangerous" },
+    { name = "jinja2" },
+    { name = "markupsafe" },
+    { name = "werkzeug" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/26/00/35d85dcce6c57fdc871f3867d465d780f302a175ea360f62533f12b27e2b/flask-3.1.3.tar.gz", hash = "sha256:0ef0e52b8a9cd932855379197dd8f94047b359ca0a78695144304cb45f87c9eb", size = 759004, upload-time = "2026-02-19T05:00:57.678Z" }
 wheels = [
@@ -990,8 +990,8 @@ name = "flask-cors"
 version = "6.0.5"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "flask", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "werkzeug", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "flask" },
+    { name = "werkzeug" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/47/03/4e464a50860f9adf08b5c1d3479cb8ea1f12af2aa69535c7042c6e628135/flask_cors-6.0.5.tar.gz", hash = "sha256:30c5031552cd59f620ac0c8211dac45b345d3b2df310e7721879e4f46ef9c601", size = 101386, upload-time = "2026-06-08T20:20:17.765Z" }
 wheels = [
@@ -1003,8 +1003,8 @@ name = "flask-login"
 version = "0.6.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "flask", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "werkzeug", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "flask" },
+    { name = "werkzeug" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/c3/6e/2f4e13e373bb49e68c02c51ceadd22d172715a06716f9299d9df01b6ddb2/Flask-Login-0.6.3.tar.gz", hash = "sha256:5e23d14a607ef12806c699590b89d0f0e0d67baeec599d75947bf9c147330333", size = 48834, upload-time = "2023-10-30T14:53:21.151Z" }
 wheels = [
@@ -1016,9 +1016,9 @@ name = "gevent"
 version = "26.9.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "greenlet", marker = "platform_python_implementation == 'CPython' and sys_platform != 'win32'" },
-    { name = "zope-event", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "zope-interface", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "greenlet", marker = "platform_python_implementation == 'CPython'" },
+    { name = "zope-event" },
+    { name = "zope-interface" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/2b/ac/dd3137ae695aef399373088c84c66398f3eac597fba542f0a22280bc21d6/gevent-26.9.0.tar.gz", hash = "sha256:4dd4703d71737a456c1c9df5cd43a82934e5b10c87549caa02495f487d1ef0b1", size = 6718097, upload-time = "2026-09-16T18:05:35.008Z" }
 wheels = [
@@ -1057,9 +1057,9 @@ name = "geventhttpclient"
 version = "2.6.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "brotli", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "certifi", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "gevent", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "brotli" },
+    { name = "certifi" },
+    { name = "gevent" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/d6/8d/dfcda61e254e27c0a94bb85e3769457fc0c267fa3a53996411ef5cfc3b33/geventhttpclient-2.6.2.tar.gz", hash = "sha256:f5692e990ca5e0596e8808aec1ae3b27ed758bfda509355a851968052658e1e6", size = 226164, upload-time = "2026-11-17T15:47:16.179Z" }
 wheels = [
@@ -1167,8 +1167,8 @@ name = "httpcore"
 version = "1.0.9"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "certifi", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "h11", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "certifi" },
+    { name = "h11" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/06/94/82699a10bca87a5556c9c59b5963f2d039dbd239f25bc2a63907a05a14cb/httpcore-1.0.9.tar.gz", hash = "sha256:6e34463af53fd2ab5d807f399a9b45ea31c3dfa2276f15a2c3f00afff6e176e8", size = 85484, upload-time = "2025-04-24T22:06:22.219Z" }
 wheels = [
@@ -1248,10 +1248,10 @@ name = "httpx"
 version = "0.29.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "anyio", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "certifi", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "httpcore", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "idna", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "anyio" },
+    { name = "certifi" },
+    { name = "httpcore" },
+    { name = "idna" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/9a/d5/b4d2c4d397b7c0222635cd069098f232fb5cba31f6749e77b339e263b52c/httpx-0.29.0.tar.gz", hash = "sha256:700928ee6c1f4213795e67c47eba8f8553639069fea89199f71d654e38edc593", size = 141642, upload-time = "2026-11-26T15:58:37.028Z" }
 wheels = [
@@ -1263,7 +1263,7 @@ name = "hyperlink"
 version = "21.0.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "idna", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "idna" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/3a/51/1947bd81d75af87e3bb9e34593a4cf118115a8feb451ce7a69044ef1412e/hyperlink-21.0.0.tar.gz", hash = "sha256:427af957daa58bc909471c6c40f74c5450fa123dd093fc53efd2e91d2705a56b", size = 140743, upload-time = "2021-01-08T05:51:20.972Z" }
 wheels = [
@@ -1293,7 +1293,7 @@ name = "incremental"
 version = "24.11.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "packaging", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "packaging" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/ef/3c/82e84109e02c492f382c711c58a3dd91badda6d746def81a1465f74dc9f5/incremental-24.11.0.tar.gz", hash = "sha256:87d3480dbb083c1d736222511a8cf380012a8176c2456d01ef483242abbbcf8c", size = 24000, upload-time = "2025-11-28T02:30:17.861Z" }
 wheels = [
@@ -1314,15 +1314,15 @@ name = "ipython"
 version = "9.19.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "ipython-pygments-lexers", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "jedi", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "matplotlib-inline", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "pexpect", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'emscripten' and sys_platform != 'win32'" },
-    { name = "prompt-toolkit", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "psutil", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'android' and sys_platform != 'cygwin' and sys_platform != 'emscripten' and sys_platform != 'win32'" },
-    { name = "pygments", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "stack-data", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "traitlets", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "ipython-pygments-lexers" },
+    { name = "jedi" },
+    { name = "matplotlib-inline" },
+    { name = "pexpect", marker = "sys_platform != 'emscripten'" },
+    { name = "prompt-toolkit" },
+    { name = "psutil", marker = "sys_platform != 'android' and sys_platform != 'cygwin' and sys_platform != 'emscripten'" },
+    { name = "pygments" },
+    { name = "stack-data" },
+    { name = "traitlets" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/00/7e/26321a87b91702b94b62a8d90acdbff90d7d928e0216457c24a30dc25b86/ipython-9.19.1.tar.gz", hash = "sha256:8d717edbe293adcb1b9fdeaad7ccfb1573f62d91bc10f0ae62604dbf31e6acac", size = 4438506, upload-time = "2026-11-23T09:06:30.123Z" }
 wheels = [
@@ -1334,7 +1334,7 @@ name = "ipython-pygments-lexers"
 version = "1.2.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "pygments", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "pygments" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/14/80/39a908d732c42694677cae5fa8d4023483f8b2fb4a0f62aec404a18be4fc/ipython_pygments_lexers-1.2.0.tar.gz", hash = "sha256:d610f5400a7a0d81db15fb96b0a066d422b574b1f1af7c93910435b5f4a34d68", size = 9319, upload-time = "2026-12-03T14:19:55.84Z" }
 wheels = [
@@ -1355,7 +1355,7 @@ name = "jedi"
 version = "0.20.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "parso", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "parso" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/b2/3b/16f8642adbb40ed0ee706a59083cb34a7d99b4393ff34de87eea406eda43/jedi-0.20.2.tar.gz", hash = "sha256:51e9459f2384f89b4e5cf3da17f542bfaf83ff33291ff06ef675afdcbf2a8301", size = 3128878, upload-time = "2026-12-08T22:06:12.3Z" }
 wheels = [
@@ -1367,7 +1367,7 @@ name = "jinja2"
 version = "3.1.6"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "markupsafe", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "markupsafe" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/df/bf/f7da0350254c0ed7c72f3e33cef02e048281fec7ecec5f032d4aac52226b/jinja2-3.1.6.tar.gz", hash = "sha256:0137fb05990d35f1275a587e9aee6d56da821fc83491a0fb838183be43f66d6d", size = 245115, upload-time = "2025-03-05T20:05:02.478Z" }
 wheels = [
@@ -1379,22 +1379,22 @@ name = "locust"
 version = "2.48.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "certifi", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "configargparse", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "flask", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "flask-cors", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "flask-login", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "gevent", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "geventhttpclient", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "msgpack", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "psutil", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "pytest", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "python-engineio", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "python-socketio", extra = ["client"], marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "pyzmq", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "requests", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "urllib3", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "werkzeug", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "certifi" },
+    { name = "configargparse" },
+    { name = "flask" },
+    { name = "flask-cors" },
+    { name = "flask-login" },
+    { name = "gevent" },
+    { name = "geventhttpclient" },
+    { name = "msgpack" },
+    { name = "psutil" },
+    { name = "pytest" },
+    { name = "python-engineio" },
+    { name = "python-socketio", extra = ["client"] },
+    { name = "pyzmq" },
+    { name = "requests" },
+    { name = "urllib3" },
+    { name = "werkzeug" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/93/af/f17cd418481f03a617a3291d0d0b8648fb6598fa90fa0b79439495e963e5/locust-2.48.0.tar.gz", hash = "sha256:04e97a9c691834c5203c12e9f3c6e91a1b64cd073809b7f238eace3bdd317ce2", size = 1482181, upload-time = "2026-12-02T11:07:29.007Z" }
 wheels = [
@@ -1593,7 +1593,7 @@ name = "matplotlib-inline"
 version = "0.2.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "traitlets", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "traitlets" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/bd/c0/9f7c9a46090390368a4d7bcb76bb87a4a36c421e4c0792cdb53486ffac7a/matplotlib_inline-0.2.2.tar.gz", hash = "sha256:72f3fe8fce36b70d4a5b612f899090cd0401deddc4ea90e1572b9f4bfb058c79", size = 8150, upload-time = "2026-05-08T17:33:33.49Z" }
 wheels = [
@@ -1767,7 +1767,7 @@ name = "pexpect"
 version = "4.9.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "ptyprocess", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "ptyprocess" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/42/92/cc564bf6381ff43ce1f4d06852fc19a2f11d180f23dc32d9588bee2f149d/pexpect-4.9.0.tar.gz", hash = "sha256:ee7d41123f3c9911050ea2c2dac107568dc43b2d3b0c7557a33212c398ead30f", size = 166450, upload-time = "2023-11-25T09:07:26.339Z" }
 wheels = [
@@ -1797,11 +1797,11 @@ name = "pre-commit"
 version = "4.7.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "cfgv", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "identify", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "nodeenv", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "pyyaml", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "virtualenv", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "cfgv" },
+    { name = "identify" },
+    { name = "nodeenv" },
+    { name = "pyyaml" },
+    { name = "virtualenv" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/3a/c3/6965c2690ddce885ec75121572d065a5b94c5a5d8d3e657927ecda9fd715/pre_commit-4.7.0.tar.gz", hash = "sha256:1f3deee12b914c8fa184bd2b5953391c2e4f36763e403d4a23dc9983fa7c6e86", size = 198120, upload-time = "2026-10-12T20:45:40.32Z" }
 wheels = [
@@ -1813,7 +1813,7 @@ name = "prompt-toolkit"
 version = "3.0.53"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "wcwidth", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "wcwidth" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/7d/ea/39b988c938f75cb75d7045b5c69f8bfed47ee2152c8837fb403de29d6fb8/prompt_toolkit-3.0.53.tar.gz", hash = "sha256:9ec8a0ad96d5c56148b3f914aa79c1564c3fde5d2e6b876e7bc327e353cf8fa6", size = 435492, upload-time = "2026-07-26T20:56:14.758Z" }
 wheels = [
@@ -1847,7 +1847,7 @@ name = "psycopg"
 version = "3.3.10"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "typing-extensions", marker = "python_full_version < '3.13' and platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "typing-extensions", marker = "python_full_version < '3.13'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/ec/4b/efb6c1e76188dac8eae5cf0f097eac7fc0af28691225bb673e3a19804a30/psycopg-3.3.10.tar.gz", hash = "sha256:29583a16c32c3472839df753e4297ce1b02511b3b0204d7f8e90c53de6a1d972", size = 179912, upload-time = "2026-12-08T10:27:06.183Z" }
 wheels = [
@@ -1856,10 +1856,10 @@ wheels = [
 
 [package.optional-dependencies]
 binary = [
-    { name = "psycopg-binary", marker = "implementation_name != 'pypy' and platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "psycopg-binary", marker = "implementation_name != 'pypy'" },
 ]
 pool = [
-    { name = "psycopg-pool", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "psycopg-pool" },
 ]
 
 [[package]]
@@ -1914,7 +1914,7 @@ name = "psycopg-pool"
 version = "3.3.4"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "typing-extensions", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "typing-extensions" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/ec/f4/bc762708d6dafd1038b15bd4c933cfa4ed9074af3fae9c79991db4858856/psycopg_pool-3.3.4.tar.gz", hash = "sha256:ef1db57fb80c10f7a9bd378fc076a528daf16c1bc6175ca2dedf938ccf05b01f", size = 33892, upload-time = "2026-12-08T10:27:08.997Z" }
 wheels = [
@@ -1944,7 +1944,7 @@ name = "py-vote-core"
 version = "2.0.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "python-graph", extra = ["dot"], marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "python-graph", extra = ["dot"] },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/83/cc/64d00107eec5097d809b5117ddac038ec823f96241594ab3428ee9b9ec0d/py_vote_core-2.0.0.tar.gz", hash = "sha256:a7981614d78ef09c4448806088fdfe9dc10b6f1aec4592ed5cde3d7bfded668b", size = 95270, upload-time = "2026-04-30T08:13:07.372Z" }
 wheels = [
@@ -1965,10 +1965,10 @@ name = "pydantic"
 version = "2.14.4"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "annotated-types", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "pydantic-core", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "typing-extensions", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "typing-inspection", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "annotated-types" },
+    { name = "pydantic-core" },
+    { name = "typing-extensions" },
+    { name = "typing-inspection" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/8e/25/3ec212432a6031b65f043eaca9c820ddf87c0d0aa330023e64f79fcb5db6/pydantic-2.14.4.tar.gz", hash = "sha256:7c19f1d46f8accf55a4617a6116e1ade64840870f397b846a2c53fb9019414ba", size = 927354, upload-time = "2026-11-19T12:57:39.767Z" }
 wheels = [
@@ -1977,7 +1977,7 @@ wheels = [
 
 [package.optional-dependencies]
 email = [
-    { name = "email-validator", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "email-validator" },
 ]
 
 [[package]]
@@ -1985,7 +1985,7 @@ name = "pydantic-core"
 version = "2.50.5"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "typing-extensions", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "typing-extensions" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/fb/63/0ceb815a7762576027ce388544c573d440574f95afb1302a2496b96db548/pydantic_core-2.50.5.tar.gz", hash = "sha256:1e740886083ff95530d694e6a3f09ed914bcf92a496d16acd307c6c3484fc36d", size = 523285, upload-time = "2026-11-19T12:56:38.067Z" }
 wheels = [
@@ -2076,7 +2076,7 @@ name = "pydot"
 version = "4.0.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "pyparsing", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "pyparsing" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/50/35/b17cb89ff865484c6a20ef46bf9d95a5f07328292578de0b295f4a6beec2/pydot-4.0.1.tar.gz", hash = "sha256:c2148f681c4a33e08bf0e26a9e5f8e4099a82e0e2a068098f32ce86577364ad5", size = 162594, upload-time = "2025-06-17T20:09:56.454Z" }
 wheels = [
@@ -2112,7 +2112,7 @@ wheels = [
 
 [package.optional-dependencies]
 crypto = [
-    { name = "cryptography", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "cryptography" },
 ]
 
 [[package]]
@@ -2120,8 +2120,8 @@ name = "pyopenssl"
 version = "26.5.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "cryptography", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "typing-extensions", marker = "python_full_version < '3.13' and platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "cryptography" },
+    { name = "typing-extensions", marker = "python_full_version < '3.13'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/ae/f8/288355ae9e0b7e21b600807009cc3494bc90234c643b75c400ec51e9060a/pyopenssl-26.5.1.tar.gz", hash = "sha256:390635a570ced549027a8cad18315b2a08c6c6fa06a71d6ad0cd3bb40bb1fcaa", size = 184229, upload-time = "2026-12-02T04:08:55.362Z" }
 wheels = [
@@ -2142,10 +2142,10 @@ name = "pytest"
 version = "9.2.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "iniconfig", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "packaging", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "pluggy", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "pygments", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "iniconfig" },
+    { name = "packaging" },
+    { name = "pluggy" },
+    { name = "pygments" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/79/42/bb4641652e58dedeac2ec51abc1f8cae4fee4ec63899a0999016229a0f2a/pytest-9.2.0.tar.gz", hash = "sha256:97c4f3b1f3c7414aa36465e09b8220f1d03627993bd51b1282e193753c80557b", size = 1797555, upload-time = "2026-10-27T21:30:20.728Z" }
 wheels = [
@@ -2157,7 +2157,7 @@ name = "python-dateutil"
 version = "4.0.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "tzdata", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "tzdata" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/18/39/b3927f3616f6223832f9b760e4208e8a7c7e1dea2b4d9ad7d32a5d214c3a/python_dateutil-4.0.0.tar.gz", hash = "sha256:d7295ff14fdc0f92f662100bfb6c551d160ca090f2939f1ec5b9794265c03f06", size = 250419, upload-time = "2026-11-01T07:02:42.426Z" }
 wheels = [
@@ -2169,7 +2169,7 @@ name = "python-discovery"
 version = "1.9.11"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "filelock", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "filelock" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/a8/94/0c9e79ea588ede8f0dd314f0198c8053fbd517cd1c3dcbf88d0ffce863ee/python_discovery-1.9.11.tar.gz", hash = "sha256:08c3b3f48ddd712f537bd7b85998529fadcc258102aaa859f2f9fcc8ee3d479e", size = 154872, upload-time = "2026-12-09T00:03:39.369Z" }
 wheels = [
@@ -2190,7 +2190,7 @@ name = "python-engineio"
 version = "4.15.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "simple-websocket", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "simple-websocket" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/2f/48/013adbc7e02adee9ed43a83030a547eec2ba7a593a8ff5d9ea9a80f36d62/python_engineio-4.15.2.tar.gz", hash = "sha256:e0e3e5229cc0caa586a97099c30ee9a547458b4ebae4635f72a6e171c82ab491", size = 83684, upload-time = "2026-12-02T19:48:10.411Z" }
 wheels = [
@@ -2208,7 +2208,7 @@ wheels = [
 
 [package.optional-dependencies]
 dot = [
-    { name = "pydot", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "pydot" },
 ]
 
 [[package]]
@@ -2234,8 +2234,8 @@ name = "python-socketio"
 version = "5.19.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "bidict", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "python-engineio", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "bidict" },
+    { name = "python-engineio" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/28/e2/670852bd24d21e1499c08e99f70107624082b290a6859cb74c58ea18ec58/python_socketio-5.19.0.tar.gz", hash = "sha256:86a7119eb8c96ce647c12270bae3e7c6d7738cdfcd59715be1a4c18d1f57f8a5", size = 133202, upload-time = "2026-12-02T20:31:42.22Z" }
 wheels = [
@@ -2244,8 +2244,8 @@ wheels = [
 
 [package.optional-dependencies]
 client = [
-    { name = "requests", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "websocket-client", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "requests" },
+    { name = "websocket-client" },
 ]
 
 [[package]]
@@ -2262,7 +2262,7 @@ name = "python3-openid"
 version = "3.2.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "defusedxml", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "defusedxml" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/5f/4a/29feb8da6c44f77007dcd29518fea73a3d5653ee02a587ae1f17f1f5ddb5/python3-openid-3.2.0.tar.gz", hash = "sha256:33fbf6928f401e0b790151ed2b5290b02545e8775f982485205a066f874aaeaf", size = 305600, upload-time = "2020-06-29T12:15:49.026Z" }
 wheels = [
@@ -2324,7 +2324,7 @@ name = "pyzmq"
 version = "27.3.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "cffi", marker = "implementation_name == 'pypy' and platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "cffi", marker = "implementation_name == 'pypy'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/e2/e1/ea46ab0d707219c098065a37d2add5b53d3b124241aa19429bcd0863e5b4/pyzmq-27.3.0.tar.gz", hash = "sha256:bbedb3d1d99babc625f1dd9d7438acefd442b36b75073fd6bc1ef7c0a4b96d56", size = 293249, upload-time = "2026-11-04T00:31:33.068Z" }
 wheels = [
@@ -2377,10 +2377,10 @@ name = "requests"
 version = "2.34.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "certifi", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "charset-normalizer", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "idna", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "urllib3", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "certifi" },
+    { name = "charset-normalizer" },
+    { name = "idna" },
+    { name = "urllib3" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/ac/c3/e2a2b89f2d3e2179abd6d00ebd70bff6273f37fb3e0cc209f48b39d00cbf/requests-2.34.2.tar.gz", hash = "sha256:f288924cae4e29463698d6d60bc6a4da69c89185ad1e0bcc4104f584e960b9ed", size = 142856, upload-time = "2026-05-14T19:25:27.735Z" }
 wheels = [
@@ -2392,8 +2392,8 @@ name = "requests-oauthlib"
 version = "2.0.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "oauthlib", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "requests", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "oauthlib" },
+    { name = "requests" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/42/f2/05f29bc3913aea15eb670be136045bf5c5bbf4b99ecb839da9b422bb2c85/requests-oauthlib-2.0.0.tar.gz", hash = "sha256:b3dffaebd884d8cd778494369603a9e7b58d29111bf6b41bdc2dcd87203af4e9", size = 55650, upload-time = "2024-03-22T20:32:29.939Z" }
 wheels = [
@@ -2405,9 +2405,9 @@ name = "responses"
 version = "0.26.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "pyyaml", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "requests", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "urllib3", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "pyyaml" },
+    { name = "requests" },
+    { name = "urllib3" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/9f/47/f216a33221db8eff328987661cf18371afee89c62a62b434b963d6b509c9/responses-0.26.3.tar.gz", hash = "sha256:b0c11ca8131b8b227b8d5108e6ed39772222bd5aab030ed430e8f99057c4c409", size = 86335, upload-time = "2026-08-26T19:17:24.373Z" }
 wheels = [
@@ -2419,9 +2419,9 @@ name = "rq"
 version = "2.12.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "click", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "croniter", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "redis", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "click" },
+    { name = "croniter" },
+    { name = "redis" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/a2/81/dacb94c8f67606b233cb7836dd67042daf9a61f7b585dcec65113f1e71f7/rq-2.12.0.tar.gz", hash = "sha256:78116d0c860f6285817b52d7d6d0b16a726372073ce8ea1d229732ce74ef9378", size = 760892, upload-time = "2026-08-30T12:05:25.048Z" }
 wheels = [
@@ -2464,8 +2464,8 @@ name = "sentry-sdk"
 version = "2.78.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "certifi", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "urllib3", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "certifi" },
+    { name = "urllib3" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/e7/e1/9c0a6e8450d3ecd14f20685d777bef7b6b4a749b0b5bdfaa2320b03fb16e/sentry_sdk-2.78.0.tar.gz", hash = "sha256:225c677475350236a42a8ba4207b9635728ced91030fb3becfdc111dfbd1db97", size = 1098847, upload-time = "2026-12-09T11:09:30.051Z" }
 wheels = [
@@ -2477,8 +2477,8 @@ name = "service-identity"
 version = "26.1.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "attrs", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "cryptography", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "attrs" },
+    { name = "cryptography" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/61/87/ad52e2c582c0f0e7f0a1b86950494c38d67422dc0f5ed9044a5fb9569a49/service_identity-26.1.0.tar.gz", hash = "sha256:6358c52882c96e66ac4a55eb3a72c7dd4a70763f8cc6fa4e70abde2656f4bf3b", size = 42898, upload-time = "2026-05-30T12:04:55.184Z" }
 wheels = [
@@ -2490,7 +2490,7 @@ name = "simple-websocket"
 version = "1.1.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "wsproto", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "wsproto" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/b0/d4/bfa032f961103eba93de583b161f0e6a5b63cebb8f2c7d0c6e6efe1e3d2e/simple_websocket-1.1.0.tar.gz", hash = "sha256:7939234e7aa067c534abdab3a9ed933ec9ce4691b0713c78acb195560aa52ae4", size = 17300, upload-time = "2024-10-10T22:39:31.412Z" }
 wheels = [
@@ -2510,9 +2510,9 @@ name = "social-auth-app-django"
 version = "7.2.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "asgiref", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "django", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "social-auth-core", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "asgiref" },
+    { name = "django" },
+    { name = "social-auth-core" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/ec/b5/32f7e96f7ab0fbb0e75d202b9d2af6666b3fae2abc8428db7b5ad9ba9b7e/social_auth_app_django-7.2.0.tar.gz", hash = "sha256:f0f647e1d96925cb0e368951266b36f4b9fcb8d4b36456a08ed6b54ad8a70785", size = 91023, upload-time = "2026-10-20T13:26:34.92Z" }
 wheels = [
@@ -2524,13 +2524,13 @@ name = "social-auth-core"
 version = "6.2.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "cryptography", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "defusedxml", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "oauthlib", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "pyjwt", extra = ["crypto"], marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "python3-openid", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "requests", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "requests-oauthlib", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "cryptography" },
+    { name = "defusedxml" },
+    { name = "oauthlib" },
+    { name = "pyjwt", extra = ["crypto"] },
+    { name = "python3-openid" },
+    { name = "requests" },
+    { name = "requests-oauthlib" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/72/fc/c0545b9a6a8bed1fec5eb1195999b278f5345c7f1b09ef835b0886092ea0/social_auth_core-6.2.0.tar.gz", hash = "sha256:93daa49e5cb11e7ac06838690679fc6e2901d9add2ba8316651ee19aca26a340", size = 474536, upload-time = "2026-10-20T13:15:02.045Z" }
 wheels = [
@@ -2569,9 +2569,9 @@ name = "stack-data"
 version = "0.6.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "asttokens", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "executing", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "pure-eval", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "asttokens" },
+    { name = "executing" },
+    { name = "pure-eval" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/28/e3/55dcc2cfbc3ca9c29519eb6884dd1415ecb53b0e934862d3559ddcb7e20b/stack_data-0.6.3.tar.gz", hash = "sha256:836a778de4fec4dcd1dcd89ed8abff8a221f58308462e1c4aa2a3cf30148f0b9", size = 44707, upload-time = "2023-09-30T13:58:05.479Z" }
 wheels = [
@@ -2592,9 +2592,9 @@ name = "stvpoll"
 version = "0.5.6"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "more-itertools", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "tarjan", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "typing-extensions", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "more-itertools" },
+    { name = "tarjan" },
+    { name = "typing-extensions" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/ec/1e/cbd2a23428f1b52bb392ecaca4fc7d2713ddad4eb44b98267572784cc052/stvpoll-0.5.6-py3-none-any.whl", hash = "sha256:ed2c05782381ef9fc3c90f832858eb4541a7c390144a74f76eaa9a3fb715a97f", size = 21364, upload-time = "2025-12-02T16:06:16.134Z" },
@@ -2620,13 +2620,13 @@ name = "twisted"
 version = "26.10.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "attrs", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "automat", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "constantly", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "hyperlink", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "incremental", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "typing-extensions", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "zope-interface", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "attrs" },
+    { name = "automat" },
+    { name = "constantly" },
+    { name = "hyperlink" },
+    { name = "incremental" },
+    { name = "typing-extensions" },
+    { name = "zope-interface" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/fe/31/a5f99ae7f1550914b0702b8f78118d95a79da20525d26fbc1b2ab42bc8ae/twisted-26.10.0.tar.gz", hash = "sha256:5f0355403e507fc23ceea85e9dbb4bc59335aabde41dd324e8b8cea180dd38de", size = 3603405, upload-time = "2026-10-30T09:24:56.871Z" }
 wheels = [
@@ -2635,9 +2635,9 @@ wheels = [
 
 [package.optional-dependencies]
 tls = [
-    { name = "idna", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "pyopenssl", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "service-identity", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "idna" },
+    { name = "pyopenssl" },
+    { name = "service-identity" },
 ]
 
 [[package]]
@@ -2672,7 +2672,7 @@ name = "typing-inspection"
 version = "0.4.5"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "typing-extensions", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "typing-extensions" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/ff/50/0195198eb1d75bab716bb0a813abea4cc394bfa17a92a189f021a34859af/typing_inspection-0.4.5.tar.gz", hash = "sha256:7f16c411e7930dc79596d42ab44672a3fe5f60eb34b781a1647e7872363120c7", size = 81194, upload-time = "2026-11-04T14:13:23.774Z" }
 wheels = [
@@ -2791,8 +2791,8 @@ name = "uvicorn"
 version = "0.54.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "click", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "h11", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "click" },
+    { name = "h11" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/da/34/30e9280707135d2cfc589dfff3cb796bd07a3aeb1a3e415ba09dd89d7bb4/uvicorn-0.54.0.tar.gz", hash = "sha256:a2e33cbfaa0306f8e6b0c13e0cb89d7d7a2da3e62b90c66e18c33d9807b28620", size = 112283, upload-time = "2026-09-25T06:52:37.601Z" }
 wheels = [
@@ -2801,12 +2801,12 @@ wheels = [
 
 [package.optional-dependencies]
 standard = [
-    { name = "httptools", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "python-dotenv", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "pyyaml", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "uvloop", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'cygwin' and sys_platform != 'win32'" },
-    { name = "watchfiles", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "websockets", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "httptools" },
+    { name = "python-dotenv" },
+    { name = "pyyaml" },
+    { name = "uvloop", marker = "sys_platform != 'cygwin'" },
+    { name = "watchfiles" },
+    { name = "websockets" },
 ]
 
 [[package]]
@@ -2858,11 +2858,11 @@ name = "virtualenv"
 version = "21.17.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "distlib", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "filelock", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "packaging", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "platformdirs", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "python-discovery", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "distlib" },
+    { name = "filelock" },
+    { name = "packaging" },
+    { name = "platformdirs" },
+    { name = "python-discovery" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/06/f5/05ffefaced71264a7333ec99800399e4846c1a586e349a99ee158985128d/virtualenv-21.17.3.tar.gz", hash = "sha256:a914ca41ce500372d067a82ca456f50f337b69052ea92ce6e6fbf960d7a4f67f", size = 3063567, upload-time = "2026-12-10T18:42:51.549Z" }
 wheels = [
@@ -2871,64 +2871,64 @@ wheels = [
 
 [[package]]
 name = "voteit"
-version = "1.10.0rc3"
+version = "1.10.0rc4"
 source = { editable = "." }
 dependencies = [
-    { name = "bs4", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "channels", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "channels-redis", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "chanx", extra = ["channels"], marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "django", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "django-auditlog", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "django-controlcenter", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "django-filter", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "django-model-utils", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "django-rq", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "django-sql-utils", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "djangorestframework", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "djangorestframework-api-key", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "lxml", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "nh3", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "psycopg", extra = ["binary", "pool"], marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "py-vote-core", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "pydantic", extra = ["email"], marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "python-json-logger", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "python-magic", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "python-statemachine", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "pyyaml", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "redis", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "rq", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "rules", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "social-auth-app-django", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "social-auth-core", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "stvpoll", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "uvicorn", extra = ["standard"], marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "bs4" },
+    { name = "channels" },
+    { name = "channels-redis" },
+    { name = "chanx", extra = ["channels"] },
+    { name = "django" },
+    { name = "django-auditlog" },
+    { name = "django-controlcenter" },
+    { name = "django-filter" },
+    { name = "django-model-utils" },
+    { name = "django-rq" },
+    { name = "django-sql-utils" },
+    { name = "djangorestframework" },
+    { name = "djangorestframework-api-key" },
+    { name = "lxml" },
+    { name = "nh3" },
+    { name = "psycopg", extra = ["binary", "pool"] },
+    { name = "py-vote-core" },
+    { name = "pydantic", extra = ["email"] },
+    { name = "python-json-logger" },
+    { name = "python-magic" },
+    { name = "python-statemachine" },
+    { name = "pyyaml" },
+    { name = "redis" },
+    { name = "rq" },
+    { name = "rules" },
+    { name = "social-auth-app-django" },
+    { name = "social-auth-core" },
+    { name = "stvpoll" },
+    { name = "uvicorn", extra = ["standard"] },
 ]
 
 [package.dev-dependencies]
 dev = [
-    { name = "chanx", extra = ["cli"], marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "coverage", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "daphne", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "django-hijack", version = "3.7.9", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.14' and platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "django-hijack", version = "3.8.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.14' and platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "djangorestframework-stubs", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "fakeredis", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "ipython", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "personnummer", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "pre-commit", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "python-dotenv", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "responses", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "ruff", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "chanx", extra = ["cli"] },
+    { name = "coverage" },
+    { name = "daphne" },
+    { name = "django-hijack", version = "3.7.9", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.14'" },
+    { name = "django-hijack", version = "3.8.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.14'" },
+    { name = "djangorestframework-stubs" },
+    { name = "fakeredis" },
+    { name = "ipython" },
+    { name = "personnummer" },
+    { name = "pre-commit" },
+    { name = "python-dotenv" },
+    { name = "responses" },
+    { name = "ruff" },
 ]
 docker = [
-    { name = "personnummer", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "sentry-sdk", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "slack-logger", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "personnummer" },
+    { name = "sentry-sdk" },
+    { name = "slack-logger" },
 ]
 locust = [
-    { name = "locust", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
-    { name = "websocket-client", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "locust" },
+    { name = "websocket-client" },
 ]
 
 [package.metadata]
@@ -2994,7 +2994,7 @@ name = "watchfiles"
 version = "1.3.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "anyio", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "anyio" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/b3/68/e6aa0b77d217b31f8f486ec0cdfe5e00e6e38dc0be657e7d85819b9faf0a/watchfiles-1.3.0.tar.gz", hash = "sha256:99aee4a07847c06820765fd7b1b49ceac4f3f711ccb7d104655a33231de1c207", size = 108119, upload-time = "2026-09-21T09:08:55.664Z" }
 wheels = [
@@ -3179,7 +3179,7 @@ name = "werkzeug"
 version = "3.1.9"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "markupsafe", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "markupsafe" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/a4/34/4dd12fc8bb7d61c91467ec3efe415ffa7d5456f799954b40c5bbaeae470e/werkzeug-3.1.9.tar.gz", hash = "sha256:55ca7c70a75689be937aa27f8ff4b018f06ff4838fc73045560bf0f5a1291060", size = 940188, upload-time = "2026-09-27T18:33:41.637Z" }
 wheels = [
@@ -3191,7 +3191,7 @@ name = "wsproto"
 version = "1.3.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "h11", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'win32'" },
+    { name = "h11" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/c7/79/12135bdf8b9c9367b8701c2c19a14c913c120b882d50b014ca0d38083c2c/wsproto-1.3.2.tar.gz", hash = "sha256:b86885dcf294e15204919950f666e06ffc6c7c114ca900b060d6e16293528294", size = 50116, upload-time = "2025-11-20T18:18:01.871Z" }
 wheels = [
