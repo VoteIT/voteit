@@ -6,6 +6,8 @@ from django import forms
 from django.db import models
 from django_filters import rest_framework as filters
 
+from voteit.agenda.models import AgendaItem
+from voteit.agenda.statemachines import AgendaItemStateMachine
 from voteit.invites.abcs import InviteUserDataAdapter
 from voteit.invites.models import MeetingInvite
 from voteit.invites.utils import get_invite_adapter_registry
@@ -91,3 +93,23 @@ def get_invite_filterset_class() -> type[MeetingInviteFilterSet]:
     return type(MeetingInviteFilterSet)(
         "UserDataMeetingInviteFilterSet", (MeetingInviteFilterSet,), user_data_filters
     )
+
+
+class AgendaItemFilterSet(filters.FilterSet):
+    """
+    Comma-separated values match any of them. Private items are never reachable
+    through the token API, so that state isn't offered as a choice.
+    """
+
+    state = ChoiceInFilter(
+        choices=[
+            c
+            for c in AgendaItem._meta.get_field("state").choices
+            if c[0] != AgendaItemStateMachine.private.value
+        ],
+        label="State",
+    )
+
+    class Meta:
+        model = AgendaItem
+        fields = ()

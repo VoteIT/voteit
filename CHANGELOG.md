@@ -26,6 +26,7 @@
   and lists the rest in `skipped`, instead of deleting none. VoteIT/voteit_frontend#274
 - **Proposal ID policies removed**: The policy registry and `Meeting.proposal_id_policy_name` are gone, replaced by
   plain functions in `voteit/proposal/utils.py`. Dialects no longer take `proposal_id_policy_name`.
+- **Feature** - The token API exposes the agenda at `/token-api/agenda-items/`.
 
 ## 1.9.0 (2026-12-02)
 
@@ -76,7 +77,6 @@
 - **Bugfix** - With the "Automatic always" electoral register policy, users who became potential voters
   while the meeting was upcoming or closed got no voting rights once it started. The register is now updated
   when the meeting becomes ongoing.
-
 
 ## 1.6.2 (2026-11-09)
 
