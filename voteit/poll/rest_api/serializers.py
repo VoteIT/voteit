@@ -21,6 +21,7 @@ from voteit.meeting.roles import ROLE_POTENTIAL_VOTER
 from voteit.meeting.statemachines import MeetingStateMachine
 from voteit.poll.abcs import PollMethod
 from voteit.poll.app.er_policies.manual import Manual
+from voteit.poll.exceptions import InvalidPollSettings
 from voteit.poll.exceptions import MeetingERMissingError
 from voteit.poll.exceptions import PollError
 from voteit.poll.models import ElectoralRegister
@@ -45,15 +46,16 @@ __all__ = (
 
 
 def validate_settings(method: type[PollMethod], settings: dict | None) -> None:
-    if settings is None:
-        return
     if method.settings_schema is None:
+        if settings is None:
+            return
         raise serializers.ValidationError(
             {"settings": "Got settings for a poll that doesn't accept settings"}
         )
     try:
-        method.settings_schema(**settings)
-    except ValueError:
+        # Poll.settings reads null as {}, so required fields must be caught here
+        method.settings_schema.model_validate({} if settings is None else settings)
+    except PydanticValidationError:
         raise serializers.ValidationError({"settings": "Invalid settings"})
 
 
@@ -243,9 +245,10 @@ class PollUpdateSerializer(PollDetailSerializer):
             )
         return proposals
 
-    def validate_settings(self, settings: dict | None) -> dict | None:
-        validate_settings(self.instance.get_method_class(), settings)
-        return settings
+    def validate(self, attrs):
+        if "settings" in attrs:
+            validate_settings(self.instance.get_method_class(), attrs["settings"])
+        return super().validate(attrs)
 
     def update(self, instance: Poll, validated_data):
         proposals = validated_data.pop("proposals", None)
@@ -258,6 +261,11 @@ class PollUpdateSerializer(PollDetailSerializer):
                     poll.method.start_check()
                 except PollError as exc:
                     raise ValidationError({"proposals": exc.detail}) from exc
+                except PydanticValidationError as exc:
+                    # Stored without settings that the method requires
+                    raise ValidationError(
+                        {"settings": InvalidPollSettings.default_detail}
+                    ) from exc
         return poll
 
 

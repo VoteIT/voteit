@@ -374,6 +374,51 @@ class PollViewSetTests(APITestCase):
         self.assertEqual(1, poll.settings.winners)
         self.assertEqual("STV", poll.title)
 
+    def test_change_null_settings_when_required(self):
+        poll = self.meeting.polls.create(
+            agenda_item=self.ai,
+            method_name="scottish_stv",
+            title="STV",
+            settings={"winners": 1},
+        )
+        poll.proposals.add(self.prop, self.prop2)
+        for settings in (None, {}, [1]):
+            with self.subTest(settings=settings):
+                response = self._patch(poll, {"settings": settings})
+                self.assertEqual(response.status_code, 400, response.json())
+                self.assertEqual({"settings": ["Invalid settings"]}, response.json())
+        poll.refresh_from_db()
+        self.assertEqual(1, poll.settings.winners)
+
+    def test_change_null_settings_when_optional(self):
+        poll = self.meeting.polls.create(
+            agenda_item=self.ai,
+            method_name="schulze",
+            title="Schulze",
+            settings={"stars": 10},
+        )
+        poll.proposals.add(self.prop, self.prop2, self.prop3)
+        response = self._patch(poll, {"settings": None})
+        self.assertEqual(response.status_code, 200, response.json())
+        poll.refresh_from_db()
+        self.assertIsNone(poll.settings_data)
+
+    def test_change_poll_stored_without_required_settings(self):
+        poll = self.meeting.polls.create(
+            agenda_item=self.ai, method_name="scottish_stv", title="STV"
+        )
+        poll.proposals.add(self.prop, self.prop2)
+        response = self._patch(poll, {"proposals": [self.prop.pk, self.prop3.pk]})
+        self.assertEqual(response.status_code, 400, response.json())
+        self.assertIn("settings", response.json())
+        self.assertEqual(
+            {self.prop.pk, self.prop2.pk},
+            set(poll.proposals.values_list("pk", flat=True)),
+        )
+        # Sending the missing settings repairs it
+        response = self._patch(poll, {"settings": {"winners": 1}})
+        self.assertEqual(response.status_code, 200, response.json())
+
     def test_change_not_allowed_when_ongoing(self):
         poll = self.meeting.polls.create(
             agenda_item=self.ai, method_name="simple", title="First", state="ongoing"

@@ -258,6 +258,16 @@ class PollCreateSerializerTests(TestCase):
         self.assertFalse(serializer.is_valid())
         self.assertIn("settings", serializer.errors)
 
+    def test_missing_required_settings(self):
+        for kw in ({}, {"settings": None}):
+            with self.subTest(kw):
+                data = self._fixture(method_name="scottish_stv", **kw)
+                serializer = self._cut(
+                    data=data, context={"request": self._mk_request()}
+                )
+                self.assertFalse(serializer.is_valid())
+                self.assertIn("settings", serializer.errors)
+
     def test_bad_settings(self):
         data = self._fixture(
             settings={"winners": "yes please"}, method_name="repeated_schulze"

@@ -7,6 +7,8 @@
   poll's agenda item or already in the poll, and the poll method's start check must pass. In an upcoming poll, added
   proposals are locked for voting and removed ones published again, unless another upcoming or ongoing poll holds
   them.
+- **Missing poll settings**: Creating or changing a poll without settings that its method requires, like `winners` for
+  `scottish_stv`, answers 400. Before, the poll was created and the request failed with a 500.
 - **New prop_id on author change**: Changing a proposal's author, meeting group or `as_group` gives it a prop_id
   based on the new author, unless other content in the meeting refers to the old one in its tags. Then it keeps it.
   `POST /api/proposals/preview/` takes the edited proposal's `pk` and answers `prop_id_locked` when the id has
