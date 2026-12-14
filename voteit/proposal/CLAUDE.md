@@ -16,7 +16,7 @@ python manage.py test voteit.proposal --keepdb --failfast
 - `signals.py` — post-save/pre-delete handlers that broadcast to ParticipantsChannel and ModeratorsChannel
 - `messages.py` — `ProposalChanged`, `ProposalDeleted`, `TextDocumentChanged/Deleted` WebSocket messages (no `*.added`; the client upserts on `pk`)
 - `diff.py` — `Changes` class: word-level HTML diff between original and amended text
-- `app/proposal_id/userid.py` — `new_prop_id` / `preview_prop_id`: proposal IDs like `"john-doe-1"`
+- `utils.py` — `new_prop_id` / `preview_prop_id`: proposal IDs like `"john-doe-1"`
 - `rest_api/views.py` — `ProposalViewSet`, `TextDocumentViewSet`, `ExportProposalsViewSet`
 - `rest_api/serializers.py` — Morphic serializer pattern for Proposal vs DiffProposal
 
@@ -29,7 +29,7 @@ python manage.py test voteit.proposal --keepdb --failfast
 `GenericProposalSerializer` and `GenericCreateProposalSerializer` override `__new__` to swap themselves with the correct concrete serializer chosen from a registry keyed by shortname (`"proposal"` or `"diff_proposal"`). Do not use them with `many=True`.
 
 ### Proposal-ID policy
-`Proposal.save()` calls `new_prop_id()` from `app/proposal_id/userid.py` for a new ID: `"username-1"`, `"username-2"`, etc., numbered per meeting. `preview_prop_id()` gives the not-yet-numbered form (`"username-{n}"`) used by the proposal preview endpoint.
+`Proposal.save()` calls `new_prop_id()` from `utils.py` for a new ID: `"username-1"`, `"username-2"`, etc., numbered per meeting. `preview_prop_id()` gives the not-yet-numbered form (`"username-{n}"`) used by the proposal preview endpoint.
 
 ### prop_id is always added to tags
 `Proposal.save()` ensures `prop_id` appears in the `tags` list. This is how proposals can be cross-referenced by tag from other content.

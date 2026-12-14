@@ -78,7 +78,7 @@ class PropIdChangeTests(TestCase):
         cls.group = cls.meeting.groups.create(groupid="greens")
 
     def test_needs_change(self):
-        from voteit.proposal.app.proposal_id import prop_id_needs_change
+        from voteit.proposal.utils import prop_id_needs_change
 
         prop = self.ai.proposals.create(author=self.anna)
         self.assertFalse(prop_id_needs_change(prop))
@@ -92,7 +92,7 @@ class PropIdChangeTests(TestCase):
         self.assertFalse(prop_id_needs_change(prop))
 
     def test_needs_change_exact_base(self):
-        from voteit.proposal.app.proposal_id import prop_id_needs_change
+        from voteit.proposal.utils import prop_id_needs_change
 
         annabel = User.objects.create(username="annabel", userid="annabel")
         prop = self.ai.proposals.create(author=annabel)
@@ -100,7 +100,7 @@ class PropIdChangeTests(TestCase):
         self.assertTrue(prop_id_needs_change(prop))
 
     def test_has_references(self):
-        from voteit.proposal.app.proposal_id import has_prop_id_references
+        from voteit.proposal.utils import has_prop_id_references
 
         prop = self.ai.proposals.create(author=self.anna)
         self.assertEqual("anna-1", prop.prop_id)
@@ -109,14 +109,14 @@ class PropIdChangeTests(TestCase):
         self.assertTrue(has_prop_id_references(prop))
 
     def test_has_references_proposal(self):
-        from voteit.proposal.app.proposal_id import has_prop_id_references
+        from voteit.proposal.utils import has_prop_id_references
 
         prop = self.ai.proposals.create(author=self.anna)
         self.ai.proposals.create(body="Like it", tags=["anna-1"])
         self.assertTrue(has_prop_id_references(prop))
 
     def test_has_references_other_meeting(self):
-        from voteit.proposal.app.proposal_id import has_prop_id_references
+        from voteit.proposal.utils import has_prop_id_references
 
         prop = self.ai.proposals.create(author=self.anna)
         other = Meeting.objects.create().agenda_items.create()

@@ -25,7 +25,7 @@
   blocks a delete and how many proposals and posts would lose their group. `bulk-delete` deletes the groups it can
   and lists the rest in `skipped`, instead of deleting none. VoteIT/voteit_frontend#274
 - **Proposal ID policies removed**: The policy registry and `Meeting.proposal_id_policy_name` are gone, replaced by
-  plain functions in `voteit/proposal/app/proposal_id/userid.py`. Dialects no longer take `proposal_id_policy_name`.
+  plain functions in `voteit/proposal/utils.py`. Dialects no longer take `proposal_id_policy_name`.
 
 ## 1.9.0 (2026-12-02)
 

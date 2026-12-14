@@ -134,7 +134,7 @@ class Proposal(
 
     def save(self, **kw):
         if not self.prop_id:
-            from voteit.proposal.app.proposal_id import new_prop_id
+            from voteit.proposal.utils import new_prop_id
 
             self.prop_id = new_prop_id(self)
         if self.prop_id not in self.tags:

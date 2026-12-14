@@ -3,7 +3,7 @@ from django.test import TestCase
 from voteit.meeting.models import Meeting
 
 
-class ProposalTests(TestCase):
+class NewPropIdTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         cls.meeting: Meeting = Meeting.objects.create()

@@ -357,7 +357,7 @@ def rename_proposal_ids(user) -> int:
     from django.contrib.contenttypes.models import ContentType
 
     from voteit.meeting.models import MeetingGroup
-    from voteit.proposal.app.proposal_id import prop_id_base
+    from voteit.proposal.utils import prop_id_base
     from voteit.proposal.models import Proposal
 
     language = (
