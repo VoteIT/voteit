@@ -911,6 +911,16 @@ msgstr "Ogiltiga omröstningsinställningar."
 msgid "Invalid proposal count."
 msgstr "Fel antal förslag."
 
+#: poll/rest_api/serializers.py:138
+msgid "Proposals must be on the agenda item and not retracted or unhandled"
+msgstr "Förslagen måste höra till dagordningspunkten och får inte vara tillbakadragna eller ohanterade"
+
+#: poll/rest_api/serializers.py:248
+msgid ""
+"Proposals must be on the agenda item and not retracted or unhandled, or "
+"already in the poll"
+msgstr "Förslagen måste höra till dagordningspunkten och får inte vara tillbakadragna eller ohanterade, om de inte redan finns i omröstningen"
+
 #: poll/rest_api/serializers.py:225 poll/rest_api/serializers.py:255
 msgid "Meeting isn't ongoing"
 msgstr "Mötet är inte pågående"

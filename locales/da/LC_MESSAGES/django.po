@@ -914,6 +914,16 @@ msgstr "Ugyldige afstemningsindstillinger."
 msgid "Invalid proposal count."
 msgstr "Forkert antal forslag."
 
+#: poll/rest_api/serializers.py:138
+msgid "Proposals must be on the agenda item and not retracted or unhandled"
+msgstr "Forslagene skal høre til dagsordenspunktet og må ikke være trukket tilbage eller ubehandlede"
+
+#: poll/rest_api/serializers.py:248
+msgid ""
+"Proposals must be on the agenda item and not retracted or unhandled, or "
+"already in the poll"
+msgstr "Forslagene skal høre til dagsordenspunktet og må ikke være trukket tilbage eller ubehandlede, medmindre de allerede er med i afstemningen"
+
 #: poll/rest_api/serializers.py:225 poll/rest_api/serializers.py:255
 msgid "Meeting isn't ongoing"
 msgstr "Mødet er ikke i gang"
