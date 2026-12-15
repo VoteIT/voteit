@@ -31,7 +31,7 @@ from voteit.poll.models import VoteTransfer
 from voteit.poll.utils import get_electoral_policy_registry
 from voteit.poll.utils import get_poll_method_registry
 from voteit.proposal.models import Proposal
-from voteit.proposal.statemachines import ProposalStateMachine
+from voteit.proposal.statemachines import POLLABLE_STATES
 
 __all__ = (
     "ElectoralRegisterSerializer",
@@ -132,9 +132,13 @@ class PollCreateSerializer(serializers.ModelSerializer):
         proposals = set(attrs.get("proposals"))
         method_name = attrs.get("method_name")
         settings = attrs.get("settings")
-        if proposals - set(agenda_item.proposals.all()):
+        if proposals - set(agenda_item.proposals.filter(state__in=POLLABLE_STATES)):
             raise serializers.ValidationError(
-                {"proposals": "Proposals must be published on Agenda Item"}
+                {
+                    "proposals": _(
+                        "Proposals must be on the agenda item and not retracted or unhandled"
+                    )
+                }
             )
         reg = get_poll_method_registry()
         method: type[PollMethod] = reg.get(method_name)
@@ -198,8 +202,8 @@ class PollCreateSerializer(serializers.ModelSerializer):
 
 class PollUpdateSerializer(PollDetailSerializer):
     """
-    Change a private or upcoming poll. Proposals must be published on the
-    poll's agenda item, or already in the poll. The poll method's start check
+    Change a private or upcoming poll. Proposals must be on the poll's agenda
+    item and not retracted or unhandled, or already in the poll. The poll method's start check
     runs when proposals or settings change, so the poll stays startable.
     """
 
@@ -236,12 +240,15 @@ class PollUpdateSerializer(PollDetailSerializer):
         if poll.agenda_item is not None:
             allowed |= set(
                 poll.agenda_item.proposals.filter(
-                    state=ProposalStateMachine.published.value
+                    state__in=POLLABLE_STATES
                 ).values_list("pk", flat=True)
             )
         if {p.pk for p in proposals} - allowed:
             raise ValidationError(
-                _("Proposals must be published on the agenda item or in the poll")
+                _(
+                    "Proposals must be on the agenda item and not retracted or "
+                    "unhandled, or already in the poll"
+                )
             )
         return proposals
 

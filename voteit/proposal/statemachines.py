@@ -26,7 +26,8 @@ class ProposalStateMachine(StateChart, TransitionSignalMixin):
     )
     lock_for_vote = Event(
         published.to(voting, validators=["has_change_permission"])
-        | retracted.to(voting, validators=["has_change_permission"]),
+        | approved.to(voting, validators=["has_change_permission"])
+        | denied.to(voting, validators=["has_change_permission"]),
         name=_("Lock for vote"),
     )
     # Event names differ from state names to avoid class-attribute clash
@@ -68,3 +69,13 @@ class ProposalStateMachine(StateChart, TransitionSignalMixin):
         perm = self.model.get_perm(PERM_RETRACT)
         if not user.has_perm(perm, self.model):
             raise PermissionDenied(perm_denied_msg(perm, self.model))
+
+
+# A poll locks proposals in these states for voting when it becomes upcoming or ongoing
+LOCKABLE_STATES = (
+    ProposalStateMachine.published.value,
+    ProposalStateMachine.approved.value,
+    ProposalStateMachine.denied.value,
+)
+# Proposals in these states may be added to a poll: all but retracted and unhandled
+POLLABLE_STATES = LOCKABLE_STATES + (ProposalStateMachine.voting.value,)

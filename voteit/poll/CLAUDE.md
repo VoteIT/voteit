@@ -170,7 +170,8 @@ Defined in `rules.py` using the `rules` library. Key predicates:
 ## Proposal Side Effects
 
 Poll transitions automatically change proposal states:
-- `upcoming` / `ongoing`: proposals → `VOTING` (locked)
+- `upcoming` / `ongoing`: proposals → `VOTING` (locked). Published, approved and denied ones are locked; retracted and
+  unhandled proposals can't be added to a poll (`POLLABLE_STATES` in `voteit/proposal/statemachines.py`)
 - `canceled` / `unpublish`: proposals → `PUBLISHED`
 - `finished`: proposals → `APPROVED` or `DENIED` per result; proposals with no result → `PUBLISHED`
 - Editing an upcoming poll's proposals (`Poll.update_proposals`, via `PATCH /polls/{id}/`): added → `VOTING`,

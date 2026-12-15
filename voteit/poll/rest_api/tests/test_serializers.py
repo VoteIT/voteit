@@ -239,6 +239,25 @@ class PollCreateSerializerTests(TestCase):
         self.assertFalse(serializer.is_valid())
         self.assertIn("proposals", serializer.errors)
 
+    def test_serializer_proposal_states(self):
+        for state, valid in (
+            ("published", True),
+            ("voting", True),
+            ("approved", True),
+            ("denied", True),
+            ("retracted", False),
+            ("unhandled", False),
+        ):
+            with self.subTest(state=state):
+                prop = self.ai.proposals.create(state=state)
+                data = self._fixture(proposals=[prop.pk])
+                serializer = self._cut(
+                    data=data, context={"request": self._mk_request()}
+                )
+                self.assertEqual(valid, serializer.is_valid(), serializer.errors)
+                if not valid:
+                    self.assertIn("proposals", serializer.errors)
+
     def test_serializer_wrong_method(self):
         data = self._fixture(method_name="404")
         serializer = self._cut(data=data, context={"request": self._mk_request()})

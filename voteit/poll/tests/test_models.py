@@ -320,6 +320,15 @@ class PollTests(TestCase):
         self.assertEqual("published", self.prop.state)
         self.assertEqual("approved", self.prop2.state)
 
+    def test_lock_approved_and_denied_proposals(self):
+        approved = self.poll.proposals.create(agenda_item=self.ai, state="approved")
+        denied = self.poll.proposals.create(agenda_item=self.ai, state="denied")
+        self.poll.upcoming(force=True)
+        self.poll.save()
+        for prop in (approved, denied):
+            prop.refresh_from_db()
+            self.assertEqual("voting", prop.state)
+
     def test_proposal_from_another_meeting(self):
         other_prop = Proposal.objects.create()
         with self.assertRaises(IntegrityError):

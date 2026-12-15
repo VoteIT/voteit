@@ -373,8 +373,9 @@ class PollViewSetTests(APITestCase):
         )
         poll.proposals.add(self.prop, self.prop2)
         other_ai_prop = self.ai_private.proposals.create()
-        denied = self.ai.proposals.create(state="denied")
-        for pk in (other_ai_prop.pk, denied.pk):
+        retracted = self.ai.proposals.create(state="retracted")
+        unhandled = self.ai.proposals.create(state="unhandled")
+        for pk in (other_ai_prop.pk, retracted.pk, unhandled.pk):
             response = self._patch(poll, {"proposals": [self.prop.pk, pk]})
             self.assertEqual(response.status_code, 400, response.json())
             self.assertIn("proposals", response.json())
@@ -382,6 +383,21 @@ class PollViewSetTests(APITestCase):
             {self.prop.pk, self.prop2.pk},
             set(poll.proposals.values_list("pk", flat=True)),
         )
+
+    def test_change_proposals_other_states(self):
+        poll = self.meeting.polls.create(
+            agenda_item=self.ai, method_name="majority", title="Upcoming"
+        )
+        poll.proposals.add(self.prop, self.prop2)
+        poll.upcoming(force=True)
+        poll.save()
+        approved = self.ai.proposals.create(state="approved")
+        denied = self.ai.proposals.create(state="denied")
+        response = self._patch(poll, {"proposals": [approved.pk, denied.pk]})
+        self.assertEqual(response.status_code, 200, response.json())
+        for prop in (approved, denied):
+            prop.refresh_from_db()
+            self.assertEqual("voting", prop.state)
 
     def test_change_invalid_settings(self):
         poll = self.meeting.polls.create(

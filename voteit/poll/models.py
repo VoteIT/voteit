@@ -34,6 +34,7 @@ from voteit.poll.exceptions import PollError
 from voteit.poll.schemas import PollResult
 from voteit.poll.utils import get_poll_method_registry
 from voteit.poll.statemachines import PollStateMachine
+from voteit.proposal.statemachines import LOCKABLE_STATES
 from voteit.proposal.statemachines import ProposalStateMachine
 from voteit.stats.registry import history_log
 
@@ -368,11 +369,14 @@ class Poll(BaseContent, MeetingContext, AgendaItemContext, StateMachineModelMixi
         return self.result
 
     def _lock_proposals(self, proposals: models.QuerySet[Proposal] | None = None):
-        """Lock published proposals for voting: by default all of the poll's."""
+        """
+        Lock proposals for voting: by default all of the poll's. Published,
+        approved and denied ones are locked; the result sets them again.
+        """
         if proposals is None:
             proposals = self.proposals.all()
         for proposal in (
-            proposals.filter(state=ProposalStateMachine.published.value)
+            proposals.filter(state__in=LOCKABLE_STATES)
             .select_related("agenda_item__meeting")
             .select_subclasses()
         ):
