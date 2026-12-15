@@ -3,10 +3,13 @@
 ## 1.10.0 (unreleased)
 
 - **Poll editing**: Moderators can change a private or upcoming poll's `proposals`, `settings`, `p_ord` and
-  `withheld_result` with `PATCH /api/polls/<pk>/`, not only its title and body. Proposals must be published on the
-  poll's agenda item or already in the poll, and the poll method's start check must pass. In an upcoming poll, added
-  proposals are locked for voting and removed ones published again, unless another upcoming or ongoing poll holds
-  them.
+  `withheld_result` with `PATCH /api/polls/<pk>/`, not only its title and body. Proposals must be on the poll's
+  agenda item and not retracted or unhandled, or already in the poll, and the poll method's start check must pass. In
+  an upcoming poll, added proposals are locked for voting and removed ones published again, unless another upcoming or
+  ongoing poll holds them.
+- **Polls with decided proposals**: Polls can include approved, denied and voting proposals, not only published ones.
+  Retracted and unhandled proposals are refused, also when creating a poll. Approved and denied proposals are locked
+  for voting when the poll starts.
 - **Polls in archived meetings**: Moderators can no longer change a private or upcoming poll when its meeting or agenda
   item is archived. Adding, changing, deleting and changing state of polls is also blocked while the meeting is
   `archiving` or `deleting`. Before, only the agenda item was checked, and it keeps its state until the meeting is
