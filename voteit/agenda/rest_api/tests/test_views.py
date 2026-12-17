@@ -88,6 +88,26 @@ class AgendaItemViewTestCase(APITestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(1, len(response.json()))
 
+    def test_list_includes_body(self):
+        """The frontend's minutes page reads bodies from here."""
+        AgendaItem.objects.filter(pk=self.ai.pk).update(body="<p>Public</p>")
+        AgendaItem.objects.filter(pk=self.ai_private.pk).update(body="<p>Secret</p>")
+        url = reverse("agendaitem-list")
+        for user, expected in (
+            (self.participant, {self.ai.pk: "<p>Public</p>"}),
+            (
+                self.moderator,
+                {self.ai.pk: "<p>Public</p>", self.ai_private.pk: "<p>Secret</p>"},
+            ),
+        ):
+            with self.subTest(user=user.username):
+                self.client.force_login(user)
+                response = self.client.get(url, {"meeting": self.meeting.pk})
+                self.assertEqual(200, response.status_code)
+                self.assertEqual(
+                    expected, {ai["pk"]: ai["body"] for ai in response.json()}
+                )
+
     def test_list_other(self):
         url = reverse("agendaitem-list")
         data = {
