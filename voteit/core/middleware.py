@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from django.conf import settings
 from django.http import Http404
+from django.urls import NoReverseMatch
 from django.urls import reverse
 
 
@@ -49,7 +50,17 @@ class HideAdminMiddleware:
         if (
             not settings.DEBUG
             and not request.user.is_staff
-            and request.path.startswith(reverse("admin:index"))
+            and self.is_admin_path(request)
         ):
             raise Http404
         return self.get_response(request)
+
+    @staticmethod
+    def is_admin_path(request) -> bool:
+        try:
+            # Resolved per request: the urlconf may be overridden, e.g. in tests.
+            return request.path.startswith(
+                reverse("admin:index", urlconf=getattr(request, "urlconf", None))
+            )
+        except NoReverseMatch:
+            return False
