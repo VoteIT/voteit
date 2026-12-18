@@ -1,6 +1,10 @@
 # Changelog
 
-## 1.10.0 (unreleased)
+## 1.10.1 (2026-12-18)
+
+- **Admin removed**: With `DEBUG` off, `/admin/` is a 404 unless already authenticated as staff.
+
+## 1.10.0 (2026-12-15)
 
 - **Poll editing**: Moderators can change a private or upcoming poll's `proposals`, `settings`, `p_ord` and
   `withheld_result` with `PATCH /api/polls/<pk>/`, not only its title and body. Proposals must be on the poll's

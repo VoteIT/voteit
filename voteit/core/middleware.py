@@ -1,5 +1,9 @@
 from __future__ import annotations
 
+from django.conf import settings
+from django.http import Http404
+from django.urls import reverse
+
 
 class SentryUserMiddleware:
     """
@@ -29,4 +33,23 @@ class SentryUserMiddleware:
         user = getattr(request, "user", None)
         if user is not None and user.is_authenticated:
             self.sentry_sdk.set_user({"id": user.pk})
+        return self.get_response(request)
+
+
+class HideAdminMiddleware:
+    """With DEBUG off, /admin/ is a 404 to anyone not logged in as staff.
+
+    Staff log in through the site's own login first.
+    """
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        if (
+            not settings.DEBUG
+            and not request.user.is_staff
+            and request.path.startswith(reverse("admin:index"))
+        ):
+            raise Http404
         return self.get_response(request)
