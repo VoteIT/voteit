@@ -483,10 +483,6 @@ class Poll(BaseContent, MeetingContext, AgendaItemContext, StateMachineModelMixi
         super().save(*args, **kwargs)
 
 
-def _remove_all_mask(value: str) -> str:
-    return "*"
-
-
 #: Polls whose result is final, so their votes are never read again.
 #: Not failed: a retried close counts the votes once more.
 VOTE_CLEARABLE_POLL_STATES = frozenset(
@@ -540,7 +536,7 @@ class VoteQuerySet(models.QuerySet):
         "abstain",
     ],
     mask_fields=["vote_data", "abstain"],
-    mask_callable="voteit.poll.models._remove_all_mask",
+    mask_callable="voteit.core.utils.auditlog_mask_all",
 )
 class Vote(RulesModelMixin, models.Model):
     """Contains data on the users vote in a specific poll."""

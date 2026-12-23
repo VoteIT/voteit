@@ -426,3 +426,16 @@ def generate_valid_userid(user: AbstractUser) -> str | None:
 def exectime() -> float:
     start = perf_counter()
     yield lambda: perf_counter() - start
+
+
+def auditlog_mask_all(value: str) -> str:
+    """
+    Auditlog mask_callable hiding the value and its length. Masks "None" and ""
+    too: on a vote, whether vote_data is set gives away an abstain.
+
+    >>> auditlog_mask_all("very-secret")
+    '*'
+    >>> auditlog_mask_all("None")
+    '*'
+    """
+    return "*"

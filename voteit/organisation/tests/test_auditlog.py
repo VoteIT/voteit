@@ -3,6 +3,7 @@ from auditlog.models import LogEntry
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 
+from voteit.organisation.models import OAuth2Provider
 from voteit.organisation.models import Organisation
 from voteit.organisation.roles import ROLE_ORG_MANAGER
 
@@ -47,3 +48,16 @@ class AuditlogIntegrationTests(TestCase):
             {"assigned": ["[]", "{Organisation manager (org_manager)}"]},
             entry.changes_dict,
         )
+
+    def test_oauth2_provider_masks_secret(self):
+        org = Organisation.objects.create(title="Hello")
+        provider = OAuth2Provider.objects.create(
+            organisation=org, client_id="the-client", client_secret="s3cret"
+        )
+        provider.client_secret = "n3w-s3cret"
+        provider.save()
+        create, update = LogEntry.objects.get_for_object(provider).order_by("pk")
+        self.assertEqual(["None", "the-client"], create.changes_dict["client_id"])
+        self.assertEqual(["*", "*"], create.changes_dict["client_secret"])
+        self.assertEqual({"client_secret": ["*", "*"]}, update.changes_dict)
+        self.assertEqual({"o": org.pk}, update.additional_data)

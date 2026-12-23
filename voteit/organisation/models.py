@@ -207,6 +207,11 @@ class Organisation(BaseContent, RoleContextMixin, OrganisationContext):
     providers: models.QuerySet[OAuth2Provider]
 
 
+@auditlog.register(
+    exclude_fields=["id"],
+    mask_fields=["client_secret"],
+    mask_callable="voteit.core.utils.auditlog_mask_all",
+)
 class OAuth2Provider(OrganisationContext):
     """
     Credentials for one social auth backend, for one organisation.
