@@ -4,6 +4,8 @@ from rest_framework.renderers import JSONRenderer
 
 
 router = routers.DefaultRouter(root_renderers=[JSONRenderer, BrowsableAPIRenderer])
+# Handlers don't take the format argument that suffixed urls (/api/health.json) pass
+router.include_format_suffixes = False
 
 
 def register_meeting_api(prefix: str, basename: str | None = None):

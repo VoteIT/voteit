@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.10.2 (unreleased)
+
+- **No format suffixes in URLs**: URLs like `/api/meetings.json` answer 404, in the token API too. Before, many of them
+  failed with a 500. Use `?format=json` or the `Accept` header instead.
+
 ## 1.10.1 (2026-12-18)
 
 - **Admin removed**: With `DEBUG` off, `/admin/` is a 404 unless already authenticated as staff.

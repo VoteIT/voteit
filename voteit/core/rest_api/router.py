@@ -2,6 +2,8 @@ from rest_framework import routers
 
 
 router = routers.DefaultRouter()
+# Handlers don't take the format argument that suffixed urls (/api/health.json) pass
+router.include_format_suffixes = False
 
 
 def register(prefix: str, basename: str = None):
