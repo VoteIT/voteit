@@ -37,6 +37,8 @@ elif [[ "$1" == "worker" ]]; then
     QUEUES=("default")
     echo "Queue set to default"
   fi
+  # See DB_POOL in project/settings.py
+  export DB_POOL="${DB_POOL:-0}"
   echo "Starting worker with scheduler and queue(s): ${QUEUES[*]}"
   exec ./wait-for-it.sh db:5432 -s -- \
     ./wait-for-it.sh redis:6379 -s -- \
