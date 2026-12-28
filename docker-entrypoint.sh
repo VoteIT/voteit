@@ -39,10 +39,16 @@ elif [[ "$1" == "worker" ]]; then
   fi
   # See DB_POOL in project/settings.py
   export DB_POOL="${DB_POOL:-0}"
+  # Jobs in default are many and short, so skip the fork. Other queues keep rq's
+  # own worker. To use that for default too: worker default --worker-class rq.Worker
+  WORKER_ARGS=()
+  if [[ "${QUEUES[*]}" == "default" ]]; then
+    WORKER_ARGS=(--worker-class voteit.core.workers.DjangoSimpleWorker)
+  fi
   echo "Starting worker with scheduler and queue(s): ${QUEUES[*]}"
   exec ./wait-for-it.sh db:5432 -s -- \
     ./wait-for-it.sh redis:6379 -s -- \
-    ./manage.py rqworker --with-scheduler "${QUEUES[@]}"
+    ./manage.py rqworker --with-scheduler "${WORKER_ARGS[@]}" "${QUEUES[@]}"
 elif [[ "$1" == "cron" ]]; then
   # Exactly one of these per deployment: rq's cron scheduler takes no lock,
   # so a second instance enqueues every job twice.

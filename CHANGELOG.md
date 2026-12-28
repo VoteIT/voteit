@@ -4,6 +4,11 @@
 
 - **No format suffixes in URLs**: URLs like `/api/meetings.json` answer 404, in the token API too. Before, many of them
   failed with a 500. Use `?format=json` or the `Accept` header instead.
+- **Faster subscriptions**: Worker containers that only handle the `default` queue run jobs without forking, and reuse
+  their database connection. Clients get their data sooner when many connect at once, with less load on Postgres. The
+  database connection pool is off in all worker containers (`DB_POOL=0`). A crashing job now stops its worker, so those
+  containers need a restart policy. Use `worker default --worker-class rq.Worker` for the old behaviour
+  (#432).
 
 ## 1.10.1 (2026-12-18)
 
