@@ -351,6 +351,13 @@ Four outgoing message types defined here:
 
 The delete is the point, not incidental: the account is left deactivated, and `do_complete` refuses an inactive user.
 
+## Workers (`workers.py`)
+
+`DjangoSimpleWorker` runs jobs without forking and keeps its database connection between them.
+`docker-entrypoint.sh` uses it for workers that only handle the `default` queue; `long` keeps rq's forking
+worker, since its jobs can run for minutes. Process-global state survives between jobs, so a job in
+`default` must not leave any behind (an activated language, for instance).
+
 ## User merging (`user_merger.py`)
 
 `UserMerger(source, target, dry_run=False, same_person=False)` moves everything owned by
