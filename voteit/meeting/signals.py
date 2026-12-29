@@ -98,7 +98,7 @@ _msg_class = {
 @receiver(post_save, sender=MeetingRoles)
 @disable_on_raw_save
 @on_transaction_commit
-def meeting_roles_created(instance: MeetingRoles, created: bool = None, **kw):
+def meeting_roles_created(instance: MeetingRoles, created: bool | None = None, **kw):
     """
     Note! This is only run after transaction commits, and it creates a new transaction.
     Why the fuzz? Since we don't know where the role creation originated we need to make sure that any other

@@ -13,6 +13,7 @@ from voteit.core import models_to_register
 
 if TYPE_CHECKING:
     from django.db.models import Model
+    from voteit.core.models import User as UserType
 
 
 # The following signals will provide arguments "sender", "instance" and "roles"
@@ -46,7 +47,7 @@ def post_init_registrations():
 
     @receiver(pre_delete, sender=User)
     @receiver(post_save, sender=User)
-    def invalidate_user_cache(*, instance: User, created=False, **kwargs):
+    def invalidate_user_cache(*, instance: UserType, created=False, **kwargs):
         # The user's own organisation channel reaches everyone who could be
         # holding a cached copy of them: every socket joins it on connect.
         if created or not instance.organisation_id:
@@ -55,13 +56,13 @@ def post_init_registrations():
         OrganisationChannel(instance.organisation_id).sync_publish(msg)
 
     @receiver(pre_delete, sender=User)
-    def blank_actor_details_on_delete(*, instance: User, **kwargs):
+    def blank_actor_details_on_delete(*, instance: UserType, **kwargs):
         # Before the delete sets LogEntry.actor to null, after that the
         # entries can't be found.
         blank_actor_details(instance.pk)
 
     @receiver(pre_delete, sender=User)
-    def blank_mentions_on_delete(*, instance: User, **kwargs):
+    def blank_mentions_on_delete(*, instance: UserType, **kwargs):
         blank_mentions(instance)
 
 

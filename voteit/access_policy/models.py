@@ -10,6 +10,7 @@ from rules.contrib.models import RulesModelMixin
 from voteit.core.abcs import MeetingContext
 
 if TYPE_CHECKING:
+    from django_stubs_ext import StrOrPromise
     from voteit.meeting.models import Meeting
 
 logger = getLogger(__name__)
@@ -22,8 +23,8 @@ class AccessPolicy(RulesModelMixin, MeetingContext):
     The tests for this class are in voteit.access_policy.app.automatic
     """
 
-    active: bool = models.BooleanField(default=False)
-    meeting: Meeting = models.OneToOneField(
+    active = models.BooleanField(default=False)
+    meeting: models.OneToOneField[Meeting] = models.OneToOneField(
         "meeting.Meeting",
         on_delete=models.CASCADE,
         related_name="%(app_label)s_%(class)s",
@@ -32,19 +33,24 @@ class AccessPolicy(RulesModelMixin, MeetingContext):
     class Meta:
         abstract = True
 
-    @property
-    @abstractmethod
-    def name(self) -> str:
-        """
-        Name of access policy, used as ID.
-        """
+    if TYPE_CHECKING:
+        name: str
+        title: StrOrPromise
+    else:
 
-    @property
-    @abstractmethod
-    def title(self) -> str:
-        """
-        Human-readable name
-        """
+        @property
+        @abstractmethod
+        def name(self) -> str:
+            """
+            Name of access policy, used as ID.
+            """
+
+        @property
+        @abstractmethod
+        def title(self) -> str:
+            """
+            Human-readable name
+            """
 
     def __str__(self):
         return f"{self.__class__.__name__} for meeting {self.meeting.pk}"

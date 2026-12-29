@@ -32,10 +32,14 @@ class PubSubChannel(ABC):
     layer_name = DEFAULT_CHANNEL_LAYER
     consumer_channel: str | None
 
-    @property
-    @abstractmethod
-    def name(self) -> str:
-        """Name of the channel type, not of a specific channel."""
+    if TYPE_CHECKING:
+        name: str
+    else:
+
+        @property
+        @abstractmethod
+        def name(self) -> str:
+            """Name of the channel type, not of a specific channel."""
 
     @property
     @abstractmethod
@@ -92,15 +96,20 @@ class ContextChannel(PubSubChannel, ABC):
     def channel_name(self) -> str:
         return f"{self.name}_{self.pk}"
 
-    @property
-    @abstractmethod
-    def model(self) -> type[models.Model]:
-        """The model this channel is about."""
+    if TYPE_CHECKING:
+        model: type[models.Model]
+        permission: str | None
+    else:
 
-    @property
-    @abstractmethod
-    def permission(self) -> str | None:
-        """Permission required to subscribe. None skips the check."""
+        @property
+        @abstractmethod
+        def model(self) -> type[models.Model]:
+            """The model this channel is about."""
+
+        @property
+        @abstractmethod
+        def permission(self) -> str | None:
+            """Permission required to subscribe. None skips the check."""
 
     @classmethod
     def from_instance(

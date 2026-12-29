@@ -41,7 +41,7 @@ def create_api_key_user(meeting: Meeting):
 
 class MeetingAPIKey(RulesModelMixin, MeetingContext, AbstractAPIKey):
     objects = MeetingAPIKeyManager()
-    meeting: Meeting = models.ForeignKey(Meeting, on_delete=models.CASCADE)
+    meeting = models.ForeignKey(Meeting, on_delete=models.CASCADE)
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     scopes = models.JSONField(
         default=list, blank=True, validators=[validate_api_key_scopes]

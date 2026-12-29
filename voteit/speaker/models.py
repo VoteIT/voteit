@@ -10,7 +10,6 @@ from typing import TYPE_CHECKING
 
 from auditlog.registry import auditlog
 from django.conf import settings
-from django.contrib.auth.models import AbstractUser
 from django.core.exceptions import ObjectDoesNotExist
 from django.core.serializers.json import DjangoJSONEncoder
 from django.db import IntegrityError
@@ -27,7 +26,6 @@ from voteit.core.decorators import ensure_atomic
 from voteit.core.fields import RolesField
 from voteit.core.models import RoleContextMixin
 from voteit.core.models import Roles
-from voteit.core.role import Role
 from voteit.meeting.models import Meeting
 from voteit.meeting.models import MeetingRoles
 from voteit.speaker.abcs import SpeakerSystemContext
@@ -39,6 +37,7 @@ from voteit.room.models import Room
 from voteit.stats.registry import history_log
 
 if TYPE_CHECKING:
+    from voteit.core.models import User
     from voteit.organisation.models import Organisation
     from voteit.speaker.abcs import ListMethod
 
@@ -60,10 +59,10 @@ class SpeakerSystemRoles(Roles, MeetingContext):
         ROLE_LIST_MODERATOR: ROLE_LIST_MODERATOR,
         ROLE_SPEAKER: ROLE_SPEAKER,
     }
-    context: SpeakerListSystem = models.ForeignKey(
+    context: models.ForeignKey[SpeakerListSystem] = models.ForeignKey(
         "SpeakerListSystem", on_delete=models.CASCADE
     )
-    assigned: str = RolesField(role_choices=valid_roles.values(), max_length=30)
+    assigned = RolesField(role_choices=valid_roles.values(), max_length=30)
 
     @property
     def meeting(self) -> Meeting | None:
@@ -103,31 +102,31 @@ class SpeakerListSystem(
     name = "speaker_system"
     state_machine_name = "voteit.speaker.statemachines.SpeakerSystemStateMachine"
     sm: SpeakerSystemStateMachine
-    state: str = models.CharField(
+    state = models.CharField(
         default=SpeakerSystemStateMachine.initial_state.value,
         choices=[(s.value, str(s.name)) for s in SpeakerSystemStateMachine.states],
         max_length=20,
     )
-    room: Room = models.OneToOneField(
+    room = models.OneToOneField(
         Room,
         verbose_name="Room",
         on_delete=models.CASCADE,
         related_name="sls",
     )
-    meeting: Meeting = models.ForeignKey(
+    meeting = models.ForeignKey(
         Meeting,
         verbose_name="Related meeting",
         on_delete=models.CASCADE,
         related_name="speaker_systems",
     )
-    method_name: str = models.CharField(max_length=20)
-    settings_data: dict = models.JSONField(
+    method_name = models.CharField(max_length=20)
+    settings_data: models.JSONField[dict | None, dict | None] = models.JSONField(
         verbose_name="JSON-serialized settings data",
         editable=False,
         null=True,
         encoder=DjangoJSONEncoder,
     )
-    safe_positions: int | None = models.PositiveSmallIntegerField(
+    safe_positions = models.PositiveSmallIntegerField(
         verbose_name=(
             "When a list is active, mark the top X positions as safe automatically. "
             "Safe speakers will never be moved down."
@@ -136,7 +135,7 @@ class SpeakerListSystem(
         null=True,
         blank=True,
     )
-    active_list: SpeakerList | None = models.OneToOneField(
+    active_list: models.OneToOneField[SpeakerList | None] = models.OneToOneField(
         "SpeakerList",
         verbose_name="Currently active speaker list",
         null=True,
@@ -144,11 +143,11 @@ class SpeakerListSystem(
         on_delete=models.SET_NULL,
         related_name="active_in_system",
     )
-    meeting_roles_to_speaker: list[Role] = RolesField(
+    meeting_roles_to_speaker = RolesField(
         role_choices=MeetingRoles.valid_roles.values(), max_length=60
     )
     # FIXME: This is on room too, remove one of them
-    show_time: bool = models.BooleanField(
+    show_time = models.BooleanField(
         verbose_name="Show time spoken for all", default=False
     )
 
@@ -308,16 +307,16 @@ class Speaker(RulesModelMixin, MeetingContext, SpeakerSystemContext):
     """
 
     name = "speaker"
-    user: AbstractUser = models.ForeignKey(
+    user: models.ForeignKey[User] = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.RESTRICT
     )
-    speaker_list: SpeakerList = models.ForeignKey(
+    speaker_list: models.ForeignKey[SpeakerList] = models.ForeignKey(
         "SpeakerList", on_delete=models.CASCADE, related_name="speaker_items"
     )
     # Note: Created is also needed for "historic" positions within a speaker list in case they're rearranged.
-    created: datetime = models.DateTimeField(editable=False, default=now)
-    started: datetime | None = models.DateTimeField(null=True)
-    seconds: int | None = models.PositiveSmallIntegerField(null=True)
+    created = models.DateTimeField(editable=False, default=now)
+    started = models.DateTimeField(null=True)
+    seconds = models.PositiveSmallIntegerField(null=True)
 
     class Meta:
         constraints = [
@@ -411,20 +410,20 @@ class SpeakerList(
     name = "speaker_list"
     _active_speaker: Speaker | None
     title = models.CharField(max_length=200)
-    is_open: bool = models.BooleanField(default=True)
-    speaker_system: SpeakerListSystem = models.ForeignKey(
+    is_open = models.BooleanField(default=True)
+    speaker_system = models.ForeignKey(
         SpeakerListSystem, on_delete=models.CASCADE, related_name="speaker_lists"
     )
-    agenda_item: AgendaItem | None = models.ForeignKey(
+    agenda_item = models.ForeignKey(
         AgendaItem, on_delete=models.CASCADE, null=True, related_name="speaker_lists"
     )
-    meeting: Meeting = models.ForeignKey(
+    meeting = models.ForeignKey(
         Meeting,
         on_delete=models.CASCADE,
         related_name="+",
         editable=False,
     )
-    room: Room = models.ForeignKey(
+    room = models.ForeignKey(
         Room,
         on_delete=models.CASCADE,
         related_name="+",
@@ -433,7 +432,7 @@ class SpeakerList(
     speakers = models.ManyToManyField(
         settings.AUTH_USER_MODEL, through=Speaker, related_name="speaker_lists"
     )
-    order: str = models.TextField(
+    order = models.TextField(
         verbose_name="Order of user PK, comma separated", default=""
     )
 

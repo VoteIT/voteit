@@ -1,14 +1,16 @@
 from __future__ import annotations
 
-from datetime import datetime
+from typing import TYPE_CHECKING
 
 from django.conf import settings
-from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.utils.timezone import now
 
 from voteit.core.abcs import MeetingContext
 from voteit.meeting.models import Meeting
+
+if TYPE_CHECKING:
+    from voteit.core.models import User
 
 
 class ParticipantNumber(models.Model):
@@ -21,14 +23,14 @@ class ParticipantNumber(models.Model):
 
     name = "participant_number"
 
-    number: int | None = models.PositiveSmallIntegerField(blank=True)
-    user: AbstractUser = models.ForeignKey(
+    number = models.PositiveSmallIntegerField(blank=True)
+    user: models.ForeignKey[User] = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE
     )
-    pns: PNSystem = models.ForeignKey(
+    pns: models.ForeignKey[PNSystem] = models.ForeignKey(
         "PNSystem", on_delete=models.CASCADE, related_name="numbers"
     )
-    created: datetime = models.DateTimeField(editable=False, default=now)
+    created = models.DateTimeField(editable=False, default=now)
 
     class Meta:
         constraints = [
@@ -68,11 +70,11 @@ class PNSystem(MeetingContext):
 
     name = "pnsystem"
 
-    meeting: Meeting | None = models.OneToOneField(
+    meeting = models.OneToOneField(
         Meeting, on_delete=models.CASCADE, null=True, related_name="pn_system"
     )
 
-    def get_user(self, pn: int, default=None) -> AbstractUser | None:
+    def get_user(self, pn: int, default=None) -> User | None:
         for pn_obj in self.numbers.filter(number=pn).all().prefetch_related("user"):
             return pn_obj.user
         return default

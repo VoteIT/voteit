@@ -32,9 +32,9 @@ class RoomsViewTestCase(APITestCase):
         cls.prop2 = cls.ai.proposals.create()
         cls.prop3 = cls.ai.proposals.create()
         # Users
-        cls.participant: User = User.objects.get(username="participant")
-        cls.moderator: User = User.objects.get(username="moderator")
-        cls.outsider: User = User.objects.create_user("outsider")
+        cls.participant = User.objects.get(username="participant")
+        cls.moderator = User.objects.get(username="moderator")
+        cls.outsider = User.objects.create_user("outsider")
         # Default room
         cls.room = cls.meeting.rooms.create(title="Room", handler=cls.moderator)
         cls.room.highlighted_proposals.create(proposal=cls.prop1)

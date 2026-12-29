@@ -8,6 +8,8 @@ from inspect import isclass
 from random import randint
 from time import perf_counter
 from typing import TYPE_CHECKING
+from typing import Callable
+from typing import Iterator
 
 import nh3
 from bs4 import BeautifulSoup
@@ -15,7 +17,7 @@ from django.db.models import Model
 from django.utils.text import slugify
 
 if TYPE_CHECKING:
-    from django.contrib.auth.models import AbstractUser
+    from voteit.core.models import User
     from voteit.core.registries import ContentRegistry
 
 
@@ -393,7 +395,7 @@ def get_model_by_type(value: type[Model] | Model | str) -> set[type[Model]]:
     return found
 
 
-def generate_valid_userid(user: AbstractUser) -> str | None:
+def generate_valid_userid(user: User) -> str | None:
     """
     Try to generate a valid userid for a specific user. In case one can't be found safely, simply return None
     """
@@ -423,7 +425,7 @@ def generate_valid_userid(user: AbstractUser) -> str | None:
 
 
 @contextmanager
-def exectime() -> float:
+def exectime() -> Iterator[Callable[[], float]]:
     start = perf_counter()
     yield lambda: perf_counter() - start
 

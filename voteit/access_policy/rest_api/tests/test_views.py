@@ -20,9 +20,9 @@ class AutomaticAccessAPITests(APITestCase):
     @classmethod
     def setUpTestData(cls):
         cls.org = Organisation.objects.get(pk=1)
-        cls.participant: User = User.objects.get(username="participant")
-        cls.moderator: User = User.objects.get(username="moderator")
-        cls.outsider: User = cls.org.users.create(username="outsider")
+        cls.participant = User.objects.get(username="participant")
+        cls.moderator = User.objects.get(username="moderator")
+        cls.outsider = cls.org.users.create(username="outsider")
         cls.meeting = Meeting.objects.get(pk=1)
         cls.automatic_access = AutomaticAccess.objects.create(meeting=cls.meeting)
 

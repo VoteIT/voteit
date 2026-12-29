@@ -11,6 +11,7 @@ from pydantic.main import BaseModel
 from voteit.core.abcs import ABCModel
 
 if TYPE_CHECKING:
+    from django_stubs_ext import StrOrPromise
     from voteit.speaker.models import Speaker
     from voteit.speaker.models import SpeakerList
     from voteit.speaker.models import SpeakerListSystem
@@ -36,26 +37,32 @@ class ListMethod(ABC):
     def __init__(self, speaker_system: SpeakerListSystem):
         self.speaker_system = speaker_system
 
-    @property
-    @abstractmethod
-    def name(self) -> str:
-        """
-        Unique name for method
-        """
+    if TYPE_CHECKING:
+        name: str
+        title: StrOrPromise
+        description: StrOrPromise
+    else:
 
-    @property
-    @abstractmethod
-    def title(self) -> str:
-        """
-        Human-readable title
-        """
+        @property
+        @abstractmethod
+        def name(self) -> str:
+            """
+            Unique name for method
+            """
 
-    @property
-    @abstractmethod
-    def description(self) -> str:
-        """
-        Human-readable explanation of what this does.
-        """
+        @property
+        @abstractmethod
+        def title(self) -> str:
+            """
+            Human-readable title
+            """
+
+        @property
+        @abstractmethod
+        def description(self) -> str:
+            """
+            Human-readable explanation of what this does.
+            """
 
     @abstractmethod
     def reorder(

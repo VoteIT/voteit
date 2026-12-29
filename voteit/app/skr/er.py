@@ -88,7 +88,7 @@ class SKRAgarradERP(ElectoralRegisterPolicy):
     def pre_apply(self, poll: Poll):
         self.create_er()  # Won't trigger unless needed
 
-    def categorize_vote_power(self, poll: Poll) -> dict[str, Counter[str, int]]:
+    def categorize_vote_power(self, poll: Poll) -> dict[str, Counter[str]]:
         """
         This may not be correct if delegations or presence changed afterwards.
         We don't cate about delegations right now since it will probably be obvious.

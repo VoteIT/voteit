@@ -19,7 +19,7 @@ from voteit.stats.registry import history_content_type_registry
 User = get_user_model()
 
 
-def mk_daterange_filter(field_name: str, start: datetime = None) -> dict:
+def mk_daterange_filter(field_name: str, start: datetime | None = None) -> dict:
     """
     Creates a date range filter for named DateTimeField. Faster than filtering on <field_name>__date.
 
@@ -51,7 +51,7 @@ def translate_action_keys(counter: Counter[str]) -> Iterator[tuple[str, int]]:
 
 @schedule_job("0 4 * * *")
 def populate_history_log(
-    date: datetime = None,
+    date: datetime | None = None,
 ):
     """
     Creates HistoryLog entry for a date (default yesterday) for each organization.

@@ -40,12 +40,12 @@ class ProposalsAPITests(APITestCase):
             body="I am the eggman\nI am the walrus"
         )
         cls.para: TextParagraph = cls.text_doc.text_paragraphs.first()
-        cls.participant: User = cls.meeting.participants.get(username="participant")
-        cls.proposer: User = cls.meeting.participants.create(username="proposer")
-        cls.moderator: User = cls.meeting.participants.get(username="moderator")
+        cls.participant = cls.meeting.participants.get(username="participant")
+        cls.proposer = cls.meeting.participants.create(username="proposer")
+        cls.moderator = cls.meeting.participants.get(username="moderator")
         cls.moderator.userid = "moderator"
         cls.moderator.save()
-        cls.outsider: User = User.objects.create_user("outsider")
+        cls.outsider = User.objects.create_user("outsider")
         # cls.meeting.add_roles(cls.participant, ROLE_PARTICIPANT)
         cls.meeting.add_roles(cls.proposer, ROLE_PROPOSER)
         # cls.meeting.add_roles(cls.moderator, ROLE_MODERATOR)
@@ -501,11 +501,9 @@ class ChangeAuthorPropIdTests(APITestCase):
         cls.ai: AgendaItem = cls.meeting.agenda_items.create(
             state="ongoing", title="Ongoing"
         )
-        cls.moderator: User = cls.meeting.participants.get(username="moderator")
-        cls.anna: User = cls.meeting.participants.create(username="anna", userid="anna")
-        cls.bertil: User = cls.meeting.participants.create(
-            username="bertil", userid="bertil"
-        )
+        cls.moderator = cls.meeting.participants.get(username="moderator")
+        cls.anna = cls.meeting.participants.create(username="anna", userid="anna")
+        cls.bertil = cls.meeting.participants.create(username="bertil", userid="bertil")
         cls.meeting.add_roles(cls.anna, ROLE_PROPOSER)
         cls.meeting.add_roles(cls.bertil, ROLE_PROPOSER)
         cls.group = cls.meeting.groups.create(groupid="greens")
@@ -709,10 +707,10 @@ class ExportProposalsViewSetTests(APITestCase):
     def setUpTestData(cls):
         cls.meeting: Meeting = Meeting.objects.get(pk=1)
         cls.ai = AgendaItem.objects.get(pk=1)
-        cls.participant: User = User.objects.get(
+        cls.participant = User.objects.get(
             username="participant",
         )
-        cls.moderator: User = User.objects.get(username="moderator")
+        cls.moderator = User.objects.get(username="moderator")
         cls.group: MeetingGroup = cls.meeting.groups.get(pk=1)
         cls.text: TextDocument = cls.ai.text_documents.create(
             body="I am the eggman.\n\nI am the walrus."

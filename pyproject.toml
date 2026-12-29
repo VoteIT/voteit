@@ -91,6 +91,7 @@ dev = [
     "pre-commit (>=4.3.0,<5.0.0)",
     "djangorestframework-stubs>=3.16.9",
     "chanx[cli]>=2.7.1,<3.0.0",
+    "pyright (>=1.1.414,<2.0.0)",
 ]
 
 docker = [
@@ -169,3 +170,10 @@ exclude = [
     "venv",
     "migrations"
 ]
+
+[tool.pyright]
+include = ["voteit", "project"]
+exclude = ["**/migrations", "**/__pycache__"]
+stubPath = "typings"
+venvPath = "."
+venv = ".venv"

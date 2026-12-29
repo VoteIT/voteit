@@ -38,6 +38,10 @@ POSTGRES_PORT=5433 python manage.py test voteit.poll.tests --keepdb --failfast
 # Linting
 ruff check voteit/ src/
 
+# Type check. Not clean yet, so check that you add no new errors rather than expecting 0.
+# typings/ has local stubs, e.g. get_user_model() returning our User.
+pyright
+
 # Migrations
 make migrations  # makemigrations
 make migrate     # migrate

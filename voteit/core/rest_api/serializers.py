@@ -34,7 +34,7 @@ from voteit.organisation.utils import get_user_identity_data
 from voteit.organisation.utils import get_user_member_ids
 
 if TYPE_CHECKING:
-    from django.contrib.auth.models import AbstractUser
+    from voteit.core.models import User
     from voteit.core.models import BaseContent
     from voteit.meeting.models import Meeting
     from voteit.agenda.models import AgendaItem
@@ -46,7 +46,7 @@ logger = getLogger(__name__)
 class BaseModelSerializer(serializers.ModelSerializer):
     author_kw = "author"
 
-    def get_request_user(self) -> AbstractUser | None:
+    def get_request_user(self) -> User | None:
         # Validate user?
         request = self.context.get("request")
         if request is not None:
@@ -233,11 +233,11 @@ class UserAndRolesSerializer(UserSerializer):
     login_provider = serializers.SerializerMethodField()
     member_ids = serializers.SerializerMethodField()
 
-    def get_organisation_roles(self, instance: AbstractUser):
+    def get_organisation_roles(self, instance: User):
         roles = instance.organisation_roles.first()
         return [] if roles is None else roles.assigned
 
-    def get_login_provider(self, instance: AbstractUser) -> str | None:
+    def get_login_provider(self, instance: User) -> str | None:
         """
         Which login method this session signed in with, or null.
 
@@ -249,7 +249,7 @@ class UserAndRolesSerializer(UserSerializer):
         request = self.context.get("request")
         return get_login_provider(request) if request else None
 
-    def get_member_ids(self, instance: AbstractUser) -> list[str] | None:
+    def get_member_ids(self, instance: User) -> list[str] | None:
         """
         Member ids vouched for by the login providers, or null for anyone but the
         requesting user -- ``alternate`` would otherwise pay a query per account.

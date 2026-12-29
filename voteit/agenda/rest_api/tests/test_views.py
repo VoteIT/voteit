@@ -31,9 +31,9 @@ class AgendaItemViewTestCase(APITestCase):
             state="ongoing", title="Ongoing AI", tags=["hello", "world"]
         )
         cls.ai_private = cls.meeting.agenda_items.create(title="Private AI")
-        cls.participant: User = cls.meeting.participants.get(username="participant")
-        cls.moderator: User = cls.meeting.participants.get(username="moderator")
-        cls.outsider: User = User.objects.create_user("outsider")
+        cls.participant = cls.meeting.participants.get(username="participant")
+        cls.moderator = cls.meeting.participants.get(username="moderator")
+        cls.outsider = User.objects.create_user("outsider")
 
     def test_create(self):
         url = reverse("agendaitem-list")
@@ -252,9 +252,9 @@ class AgendaItemBulkChangeViewTests(APITestCase):
     @classmethod
     def setUpTestData(cls):
         cls.meeting: Meeting = Meeting.objects.get(pk=1)
-        cls.participant: User = cls.meeting.participants.get(username="participant")
-        cls.moderator: User = cls.meeting.participants.get(username="moderator")
-        cls.outsider: User = User.objects.create_user("outsider")
+        cls.participant = cls.meeting.participants.get(username="participant")
+        cls.moderator = cls.meeting.participants.get(username="moderator")
+        cls.outsider = User.objects.create_user("outsider")
 
     def _url(self):
         return reverse("agendaitem-bulk-change")
@@ -491,7 +491,7 @@ class BulkAgendaItemSerializerQueryTests(APITestCase):
     @classmethod
     def setUpTestData(cls):
         cls.meeting: Meeting = Meeting.objects.get(pk=1)
-        cls.moderator: User = cls.meeting.participants.get(username="moderator")
+        cls.moderator = cls.meeting.participants.get(username="moderator")
 
     def _validate(self, pks):
         request = RequestFactory().post("/")
@@ -516,9 +516,9 @@ class AgendaItemBulkDeleteViewTests(APITestCase):
     @classmethod
     def setUpTestData(cls):
         cls.meeting: Meeting = Meeting.objects.get(pk=1)
-        cls.participant: User = cls.meeting.participants.get(username="participant")
-        cls.moderator: User = cls.meeting.participants.get(username="moderator")
-        cls.outsider: User = User.objects.create_user("outsider")
+        cls.participant = cls.meeting.participants.get(username="participant")
+        cls.moderator = cls.meeting.participants.get(username="moderator")
+        cls.outsider = User.objects.create_user("outsider")
 
     def _url(self):
         return reverse("agendaitem-bulk-delete")

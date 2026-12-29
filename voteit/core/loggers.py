@@ -121,7 +121,7 @@ def log_roles_change(
     actor: UserType | None,
     context: Model,
     for_user: UserType,
-    roles: list[Role, str],
+    roles: list[Role | str],
     **kwargs,
 ) -> None:
     """
@@ -148,8 +148,8 @@ def log_auth(
     *,
     request: Request | WSGIRequest,
     actor: UserType | None = None,
-    context: Model = None,
-    for_user: UserType = None,
+    context: Model | None = None,
+    for_user: UserType | None = None,
     **kwargs,
 ):
     """

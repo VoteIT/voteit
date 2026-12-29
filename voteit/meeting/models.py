@@ -31,10 +31,10 @@ from voteit.poll.utils import (
 from voteit.stats.registry import history_log
 
 if TYPE_CHECKING:
+    from voteit.core.models import User
     from voteit.access_policy.models import AccessPolicy
     from voteit.active.models import ActiveUser
     from voteit.components.models import MeetingComponent
-    from voteit.core.role import Role
     from voteit.discussion.models import DiscussionPost
     from voteit.organisation.models import Organisation
     from voteit.participant_number.models import PNSystem
@@ -82,13 +82,13 @@ class MeetingRoles(Roles, MeetingContext):
         roles.ROLE_PROPOSER: roles.ROLE_PROPOSER,
     }
 
-    user: User = models.ForeignKey(
+    user: models.ForeignKey[User] = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="meeting_roles"
     )
-    context: Meeting = models.ForeignKey(
+    context: models.ForeignKey[Meeting] = models.ForeignKey(
         "Meeting", on_delete=models.CASCADE, related_name="roles"
     )
-    assigned: list[Role] = RolesField(
+    assigned = RolesField(
         max_length=60,
         role_choices=valid_roles.values(),
     )
@@ -106,6 +106,10 @@ class MeetingRoles(Roles, MeetingContext):
         Extra annotations for auditlog
         """
         return {"m": self.context.pk, "o": self.context.organisation_id}
+
+    # Annotations
+    user_id: int
+    context_id: int
 
 
 @history_log("organisation")
@@ -156,57 +160,55 @@ class Meeting(
     name = "meeting"
     _er_policy_name = None
 
-    title: str = models.CharField(max_length=100)
-    body: str = RichTextField(blank=True, default="", html_cleaner=relaxed_clean_html)
-    state: str = models.CharField(
+    title = models.CharField(max_length=100)
+    body = RichTextField(blank=True, default="", html_cleaner=relaxed_clean_html)
+    state = models.CharField(
         default=MeetingStateMachine.initial_state.value,
         choices=[(s.value, str(s.name)) for s in MeetingStateMachine.states],
         max_length=20,
     )
-    start_time: datetime | None = models.DateTimeField(
+    start_time = models.DateTimeField(
         verbose_name="When the meeting starts/started.", null=True, blank=True
     )
-    end_time: datetime | None = models.DateTimeField(
+    end_time = models.DateTimeField(
         verbose_name="When the meeting ends/ended.", null=True, blank=True
     )
-    public: bool = models.BooleanField(
+    public = models.BooleanField(
         verbose_name="Is this meeting viewable by anyone?", default=False
     )
-    visible_in_lists: bool = models.BooleanField(
+    visible_in_lists = models.BooleanField(
         verbose_name="Show basic meeting details in lists?", default=False
     )
-    group_votes_active: bool = models.BooleanField(
+    group_votes_active = models.BooleanField(
         verbose_name="Voting power comes from groups rather than individuals",
         default=False,
     )
-    group_roles_active: bool = models.BooleanField(
+    group_roles_active = models.BooleanField(
         verbose_name="System for dynamic roles within groups",
         default=False,
     )
-    er_policy_name: str | None = models.CharField(
+    er_policy_name = models.CharField(
         verbose_name="ID of used electoral policy",
         max_length=30,
         null=True,
         blank=True,
     )
-    installed_dialect: str | None = models.CharField(
+    installed_dialect = models.CharField(
         verbose_name="Configuration steps for roles, groups or similar + possible restrictions.",
         max_length=60,
         null=True,
         blank=True,
     )
-    organisation: Organisation | None = models.ForeignKey(
+    organisation: models.ForeignKey[Organisation | None] = models.ForeignKey(
         "organisation.Organisation",
         on_delete=models.CASCADE,
         null=True,
         blank=True,
         related_name="meetings",
     )
-    archive_after: datetime | None = models.DateTimeField(null=True, editable=False)
-    delete_requested: datetime | None = models.DateTimeField(null=True, editable=False)
-    pre_delete_state: str | None = models.CharField(
-        max_length=30, null=True, editable=False
-    )
+    archive_after = models.DateTimeField(null=True, editable=False)
+    delete_requested = models.DateTimeField(null=True, editable=False)
+    pre_delete_state = models.CharField(max_length=30, null=True, editable=False)
 
     roles_cls = MeetingRoles
     participants = models.ManyToManyField(
@@ -413,14 +415,14 @@ class MeetingGroup(BaseContent, MeetingContext):
     """
 
     name: str = "meeting_group"
-    title: str = models.CharField(max_length=100)
-    groupid: str = models.CharField(max_length=100)
-    meeting: Meeting = models.ForeignKey(
+    title = models.CharField(max_length=100)
+    groupid = models.CharField(max_length=100)
+    meeting: models.ForeignKey[Meeting] = models.ForeignKey(
         "Meeting",
         on_delete=models.CASCADE,
         related_name="groups",
     )
-    votes: int | None = models.PositiveIntegerField(blank=True, null=True)
+    votes = models.PositiveIntegerField(blank=True, null=True)
     members = models.ManyToManyField(
         settings.AUTH_USER_MODEL,
         blank=True,
@@ -436,11 +438,11 @@ class MeetingGroup(BaseContent, MeetingContext):
         null=True,
         related_name="delegations_from",
     )
-    show_on_speaker: bool = models.BooleanField(
+    show_on_speaker = models.BooleanField(
         verbose_name="Display group name on speaker entry in speaker lists",
         default=True,
     )
-    post_as: bool = models.BooleanField(
+    post_as = models.BooleanField(
         verbose_name="Allow members to post as group",
         default=False,
     )
@@ -477,6 +479,10 @@ class MeetingGroup(BaseContent, MeetingContext):
     delegations_from: models.QuerySet[MeetingGroup]
     objects: models.Manager[MeetingGroup]
 
+    # Annotations
+    meeting_id: int
+    delegate_to_id: int | None
+
 
 @auditlog.register(
     include_fields=[
@@ -494,16 +500,16 @@ class GroupRole(MeetingContext):
 
     name = "group_role"
 
-    title: str = models.CharField(verbose_name="Title", max_length=100)
-    role_id: str = models.CharField(
+    title = models.CharField(verbose_name="Title", max_length=100)
+    role_id = models.CharField(
         verbose_name="Role ID, mostly for scripting",
         max_length=100,
         default=_rnd_role_id,
     )
-    meeting: Meeting = models.ForeignKey(
+    meeting = models.ForeignKey(
         Meeting, on_delete=models.CASCADE, related_name="group_roles"
     )
-    roles: list[Role] = RolesField(
+    roles = RolesField(
         max_length=60,
         role_choices=MeetingRoles.valid_roles.values(),
     )
@@ -579,18 +585,18 @@ class GroupMembership(RulesModelMixin, MeetingContext):
         on_delete=models.CASCADE,
         related_name="+",
     )
-    meeting_group: MeetingGroup = models.ForeignKey(
+    meeting_group = models.ForeignKey(
         MeetingGroup, on_delete=models.CASCADE, related_name="memberships"
     )
     # We won't support keeping membership and deleting a role for now,
     # it will have a lot of side effects we don't want to handle now.
-    role: GroupRole | None = models.ForeignKey(
+    role = models.ForeignKey(
         GroupRole, on_delete=models.SET_NULL, related_name="+", null=True, blank=True
     )
     # Note that this field isn't the actual votes,
     # but the votes we expect the user to have next time the electoral register is updated!
     # The number of assigned votes here should always match the MeetingGroups votes
-    votes: int | None = models.PositiveIntegerField(
+    votes = models.PositiveIntegerField(
         verbose_name="Vote weight delegated", null=True, blank=True
     )
 

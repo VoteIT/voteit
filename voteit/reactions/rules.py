@@ -1,7 +1,8 @@
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 import rules
-from django.contrib.auth.models import AbstractUser
 
 from voteit.core import PERM
 from voteit.core.decorators import predicate
@@ -12,9 +13,12 @@ from voteit.reactions import PERM_LIST_REACTIONS
 from voteit.reactions.models import Reaction
 from voteit.reactions.models import ReactionButton
 
+if TYPE_CHECKING:
+    from voteit.core.models import User
+
 
 @predicate
-def is_button_active(user: AbstractUser, obj: Reaction | ReactionButton) -> bool:
+def is_button_active(user: User, obj: Reaction | ReactionButton) -> bool:
     if isinstance(obj, ReactionButton):
         button = obj
     elif isinstance(obj, Reaction):
@@ -25,7 +29,7 @@ def is_button_active(user: AbstractUser, obj: Reaction | ReactionButton) -> bool
 
 
 @predicate
-def is_button_flag(user: AbstractUser, obj: Reaction | ReactionButton) -> bool:
+def is_button_flag(user: User, obj: Reaction | ReactionButton) -> bool:
     if isinstance(obj, ReactionButton):
         button = obj
     elif isinstance(obj, Reaction):
@@ -37,9 +41,7 @@ def is_button_flag(user: AbstractUser, obj: Reaction | ReactionButton) -> bool:
 
 
 @predicate
-def has_list_users_reactions_role_or_moderator(
-    user: AbstractUser, obj: ReactionButton
-) -> bool:
+def has_list_users_reactions_role_or_moderator(user: User, obj: ReactionButton) -> bool:
     if not isinstance(obj, ReactionButton):  # pragma: no coverage
         raise TypeError("obj is not an instance of ReactionButton")
     roles = obj.list_roles
@@ -50,7 +52,7 @@ def has_list_users_reactions_role_or_moderator(
 
 @predicate
 def has_change_own_reaction_role_or_moderator(
-    user: AbstractUser, obj: Reaction | ReactionButton
+    user: User, obj: Reaction | ReactionButton
 ) -> bool:
     # This requires all reaction permissions to be exactly the same regardless of any agenda items state
     # Do we want to check permissions against the context we add the reaction on instead?
@@ -69,7 +71,7 @@ def has_change_own_reaction_role_or_moderator(
 
 
 @predicate
-def is_reaction_owner(user: AbstractUser, obj: Reaction):
+def is_reaction_owner(user: User, obj: Reaction):
     return isinstance(obj, Reaction) and user == obj.user
 
 

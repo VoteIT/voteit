@@ -2,9 +2,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from collections.abc import Collection
-from collections.abc import Sequence
 from dataclasses import dataclass
-from datetime import datetime
 from datetime import timedelta
 from functools import reduce
 from logging import getLogger
@@ -35,7 +33,7 @@ from voteit.meeting.statemachines import MeetingStateMachine
 from voteit.stats.registry import history_log
 
 if TYPE_CHECKING:
-    from voteit.core.models import User as UserType
+    from voteit.core.models import User
     from voteit.core.role import Role
     from voteit.organisation.models import Organisation
 
@@ -144,7 +142,7 @@ class MeetingInviteManager(models.Manager):
     @has_exact_filter("meeting")
     def find_mixed_user_data(
         self, *items: dict[str, str]
-    ) -> Sequence[
+    ) -> tuple[
         models.QuerySet[MeetingInvite],
         dict[str, models.QuerySet[MeetingInvite]],
     ]:
@@ -273,29 +271,27 @@ class MeetingInvite(RulesModelMixin, MeetingContext, StateMachineModelMixin):
     name = "meeting_invite"
     sm: InviteStateMachine
     state_machine_name = "voteit.invites.statemachines.InviteStateMachine"
-    state: str = models.CharField(
+    state = models.CharField(
         default=InviteStateMachine.open.id,
         choices=[(x.id, str(x.name)) for x in InviteStateMachine.states],
     )
-    created: datetime = models.DateTimeField(default=now, editable=False)
-    modified: datetime = models.DateTimeField(auto_now=True, editable=False)
-    used_at: datetime = models.DateTimeField(null=True, blank=True)
-    used_by: UserType = models.ForeignKey(
+    created = models.DateTimeField(default=now, editable=False)
+    modified = models.DateTimeField(auto_now=True, editable=False)
+    used_at = models.DateTimeField(null=True, blank=True)
+    used_by: models.ForeignKey[User | None] = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
         related_name="used_invites",
         null=True,
         blank=True,
     )
-    meeting: Meeting = models.ForeignKey(
+    meeting: models.ForeignKey[Meeting] = models.ForeignKey(
         "meeting.Meeting",
         on_delete=models.CASCADE,
         related_name="invites",
     )
-    roles: list[Role] = RolesField(
-        max_length=60, role_choices=MeetingRoles.valid_roles.values()
-    )
-    user_data: dict = models.JSONField(
+    roles = RolesField(max_length=60, role_choices=MeetingRoles.valid_roles.values())
+    user_data: models.JSONField[dict, dict] = models.JSONField(
         encoder=DjangoJSONEncoder,
         blank=True,
         default=dict,
@@ -311,16 +307,16 @@ class MeetingInvite(RulesModelMixin, MeetingContext, StateMachineModelMixin):
         )
 
     @ensure_atomic
-    def accept(self, user: UserType):
+    def accept(self, user: User):
         """
         Important! Must always run within an atomic block!
         """
         self.sm.accept(user=user)
 
-    def reject(self, user: UserType | None = None):
+    def reject(self, user: User | None = None):
         self.sm.reject(user=user)
 
-    def revoke(self, user: UserType = None, force=False):
+    def revoke(self, user: User | None = None, force=False):
         self.sm.revoke(user=user, force=force)
 
     @ensure_atomic
@@ -363,6 +359,7 @@ class MeetingInvite(RulesModelMixin, MeetingContext, StateMachineModelMixin):
     # annotations
     group_annotations: models.QuerySet[MeetingGroupAnnotation]
     meeting_id: int
+    used_by_id: int | None
 
 
 @auditlog.register(
@@ -373,17 +370,17 @@ class MeetingInvite(RulesModelMixin, MeetingContext, StateMachineModelMixin):
     ],
 )
 class MeetingGroupAnnotation(models.Model):
-    meeting_group: MeetingGroup = models.ForeignKey(
+    meeting_group = models.ForeignKey(
         MeetingGroup,
         on_delete=models.CASCADE,
         related_name="invite_annotations",
     )
-    meeting_invite: MeetingInvite = models.ForeignKey(
+    meeting_invite = models.ForeignKey(
         MeetingInvite,
         on_delete=models.CASCADE,
         related_name="group_annotations",
     )
-    group_role: GroupRole = models.ForeignKey(
+    group_role = models.ForeignKey(
         GroupRole,
         on_delete=models.SET_NULL,
         related_name="+",
@@ -404,3 +401,8 @@ class MeetingGroupAnnotation(models.Model):
         return self.meeting_group.get_additional_data()
 
     objects: models.Manager
+
+    # Annotations
+    meeting_group_id: int
+    meeting_invite_id: int
+    group_role_id: int | None

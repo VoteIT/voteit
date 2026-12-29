@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from datetime import datetime
 from logging import getLogger
 from typing import TYPE_CHECKING
 
@@ -70,33 +69,33 @@ class Proposal(
     name = "proposal"
     state_machine_name = "voteit.proposal.statemachines.ProposalStateMachine"
     sm: ProposalStateMachine
-    state: str = models.CharField(
+    state = models.CharField(
         default=ProposalStateMachine.initial_state.value,
         choices=[(s.value, str(s.name)) for s in ProposalStateMachine.states],
         max_length=20,
     )
-    author: User = models.ForeignKey(
+    author: models.ForeignKey[User | None] = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.RESTRICT,
         blank=True,
         null=True,
         related_name="proposals",
     )
-    meeting_group: MeetingGroup = models.ForeignKey(
+    meeting_group: models.ForeignKey[MeetingGroup | None] = models.ForeignKey(
         "meeting.MeetingGroup",
         on_delete=models.RESTRICT,
         null=True,
         blank=True,
         related_name="proposals",
     )
-    prop_id: str = models.CharField(max_length=50)
-    agenda_item: AgendaItem = models.ForeignKey(
+    prop_id = models.CharField(max_length=50)
+    agenda_item: models.ForeignKey[AgendaItem | None] = models.ForeignKey(
         "agenda.AgendaItem",
         on_delete=models.CASCADE,
         null=True,
         related_name="proposals",
     )
-    as_group: bool = models.BooleanField(
+    as_group = models.BooleanField(
         verbose_name="Posted as group rather than author", default=False
     )
 
@@ -171,19 +170,19 @@ class TextDocument(RulesModelMixin, AgendaItemContext, MeetingContext):
     name = "text_document"
     _should_refresh: bool = False
     _original_body: str
-    title: str = models.CharField(max_length=100, default="")
-    body: str = RichTextField(blank=True, default="", html_cleaner=strip_html)
-    base_tag: str = models.CharField(max_length=40)
-    created: datetime = models.DateTimeField(editable=False, default=now)
-    modified: datetime = models.DateTimeField(editable=False, auto_now=True)
-    author: User = models.ForeignKey(
+    title = models.CharField(max_length=100, default="")
+    body = RichTextField(blank=True, default="", html_cleaner=strip_html)
+    base_tag = models.CharField(max_length=40)
+    created = models.DateTimeField(editable=False, default=now)
+    modified = models.DateTimeField(editable=False, auto_now=True)
+    author: models.ForeignKey[User | None] = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
         editable=False,
         null=True,
         related_name="text_documents",
     )
-    agenda_item: AgendaItem = models.ForeignKey(
+    agenda_item: models.ForeignKey[AgendaItem | None] = models.ForeignKey(
         "agenda.AgendaItem",
         on_delete=models.CASCADE,
         related_name="text_documents",
@@ -269,16 +268,16 @@ class TextParagraph(AgendaItemContext, MeetingContext):
     """
 
     name = "text_paragraph"
-    body: str = models.TextField(editable=False)
-    created: datetime = models.DateTimeField(editable=False, default=now)
-    modified: datetime = models.DateTimeField(editable=False, auto_now=True)
-    paragraph_id: int = models.PositiveSmallIntegerField(default=1)
-    text_document: TextDocument = models.ForeignKey(
+    body = models.TextField(editable=False)
+    created = models.DateTimeField(editable=False, default=now)
+    modified = models.DateTimeField(editable=False, auto_now=True)
+    paragraph_id = models.PositiveSmallIntegerField(default=1)
+    text_document: models.ForeignKey[TextDocument] = models.ForeignKey(
         "TextDocument",
         on_delete=models.CASCADE,
         related_name="text_paragraphs",
     )
-    agenda_item: AgendaItem = models.ForeignKey(
+    agenda_item: models.ForeignKey[AgendaItem | None] = models.ForeignKey(
         "agenda.AgendaItem",
         on_delete=models.CASCADE,
         related_name="text_paragraphs",
@@ -337,7 +336,7 @@ class DiffProposal(Proposal):
     """
 
     name = "diff_proposal"
-    paragraph: TextParagraph = models.ForeignKey(
+    paragraph = models.ForeignKey(
         TextParagraph, on_delete=models.RESTRICT, related_name="proposals"
     )
 

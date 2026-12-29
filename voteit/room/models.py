@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 from contextlib import suppress
-from datetime import datetime
 from typing import TYPE_CHECKING
 
 from auditlog.registry import auditlog
@@ -22,7 +21,7 @@ from voteit.speaker.abcs import SpeakerSystemContext
 from voteit.stats.registry import history_log
 
 if TYPE_CHECKING:
-    from voteit.core.models import User as UserType
+    from voteit.core.models import User
     from voteit.speaker.models import SpeakerListSystem
 
 
@@ -48,57 +47,51 @@ class Room(RulesModelMixin, SpeakerSystemContext, MeetingContext):
         self._initial_show_ballot = self.show_ballot
 
     name = "room"
-    open: bool = models.BooleanField(
+    open = models.BooleanField(
         verbose_name="Is it open for participants?", default=False
     )
-    handler: UserType | None = models.ForeignKey(
+    handler: models.ForeignKey[User | None] = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         verbose_name="Who's in the drivers seat?",
         on_delete=models.SET_NULL,
         blank=True,
         null=True,
     )
-    title: str = models.CharField(
+    title = models.CharField(
         verbose_name="Title",
         max_length=100,
         default="",
         blank=True,
     )
-    body: str = RichTextField(
+    body = RichTextField(
         verbose_name="Body", blank=True, default="", html_cleaner=relaxed_clean_html
     )
-    created: datetime = models.DateTimeField(editable=False, default=now)
-    meeting: Meeting = models.ForeignKey(
+    created = models.DateTimeField(editable=False, default=now)
+    meeting = models.ForeignKey(
         Meeting,
         on_delete=models.CASCADE,
         related_name="rooms",
     )
-    agenda_item: AgendaItem = models.ForeignKey(
+    agenda_item = models.ForeignKey(
         AgendaItem,
         on_delete=models.SET_NULL,
         related_name="+",
         null=True,
         blank=True,
     )
-    poll: Poll = models.ForeignKey(
+    poll = models.ForeignKey(
         Poll,
         on_delete=models.SET_NULL,
         related_name="+",
         null=True,
         blank=True,
     )
-    show_ballot: bool = models.BooleanField(
-        verbose_name="Show the ballot", default=False
-    )
+    show_ballot = models.BooleanField(verbose_name="Show the ballot", default=False)
     # Auto set speaker list from active agenda?
-    send_sls: bool = models.BooleanField(
-        verbose_name="Send Speaker lists?", default=False
-    )
-    send_proposals: bool = models.BooleanField(
-        verbose_name="Send proposals?", default=False
-    )
+    send_sls = models.BooleanField(verbose_name="Send Speaker lists?", default=False)
+    send_proposals = models.BooleanField(verbose_name="Send proposals?", default=False)
     # I.E. the clock when meeting is paused - not related to the speaker list!
-    show_time: bool = models.BooleanField(
+    show_time = models.BooleanField(
         verbose_name="Show time?",
         default=True,
     )
@@ -146,13 +139,13 @@ class Room(RulesModelMixin, SpeakerSystemContext, MeetingContext):
 
 
 class HighlightProposal(models.Model):
-    proposal: Proposal = models.ForeignKey(
+    proposal = models.ForeignKey(
         Proposal, on_delete=models.CASCADE, related_name="highlighted_in"
     )
-    room: Room = models.ForeignKey(
+    room = models.ForeignKey(
         Room, on_delete=models.CASCADE, related_name="highlighted_proposals"
     )
-    order: int = models.PositiveSmallIntegerField()
+    order = models.PositiveSmallIntegerField()
 
     class Meta:
         ordering = ["order"]

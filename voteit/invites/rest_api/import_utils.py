@@ -319,7 +319,7 @@ def parse_invite_file(content: str) -> tuple[list[str], list[list[str]]]:
 
 
 def extract_roles_per_row(
-    columns: list[str], rows: list[list[str]]
+    columns: list[str], rows: list[list[str | int | None]]
 ) -> tuple[list[str], list[list[str]], list[list[str]]]:
     """
     Remove the 'roles' column and return per-row roles.

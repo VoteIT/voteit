@@ -17,10 +17,9 @@ from __future__ import annotations
 from abc import ABC
 from abc import abstractmethod
 from typing import TYPE_CHECKING
+from typing import Any
 
 if TYPE_CHECKING:
-    from django.db import models
-
     from voteit.messaging.channels import ContextChannel
     from voteit.messaging.state import AppState
 
@@ -37,15 +36,20 @@ class AppStateCollector(ABC):
     #: 100 default, 200 user-specific.
     order: int = 100
 
-    @property
-    @abstractmethod
-    def name(self) -> str:
-        """Registry key, and what the client sees. Convention: ``<app>.<what>``."""
+    if TYPE_CHECKING:
+        name: str
+        channels: tuple[type[ContextChannel], ...]
+    else:
 
-    @property
-    @abstractmethod
-    def channels(self) -> tuple[type[ContextChannel], ...]:
-        """The channels this collector runs for."""
+        @property
+        @abstractmethod
+        def name(self) -> str:
+            """Registry key, and what the client sees. Convention: ``<app>.<what>``."""
+
+        @property
+        @abstractmethod
+        def channels(self) -> tuple[type[ContextChannel], ...]:
+            """The channels this collector runs for."""
 
     def __init__(self, channel: ContextChannel, user):
         self.channel = channel
@@ -55,7 +59,7 @@ class AppStateCollector(ABC):
         return f"<{type(self).__name__} {self.name!r}>"
 
     @property
-    def context(self) -> models.Model:
+    def context(self) -> Any:
         """The object the channel is about. Already loaded by the subscribe job."""
         return self.channel.context
 

@@ -67,7 +67,7 @@ def _send_count(instance: Reaction, pre_delete=False):
 
 @receiver(post_save, sender=Reaction)
 @disable_on_raw_save
-def send_count_saved(instance: Reaction = None, created: bool = None, **kw):
+def send_count_saved(instance: Reaction = None, created: bool | None = None, **kw):
     if created:
         # Update should never happen
         _send_count(instance)
@@ -75,7 +75,7 @@ def send_count_saved(instance: Reaction = None, created: bool = None, **kw):
 
 @receiver(post_save, sender=Reaction)
 @disable_on_raw_save
-def send_added_to_user(instance: Reaction = None, created: bool = None, **kw):
+def send_added_to_user(instance: Reaction = None, created: bool | None = None, **kw):
     """This is a message that goes to the user channel for the specific user who added the reaction.
     It's not a reply to the action that the reaction was added, but a consequence.
     The reason it's not a response is simply that the user may have several browser tabs open,

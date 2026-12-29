@@ -44,9 +44,6 @@ class ABCModel(models.Model, metaclass=_AbstractModelMeta):
 
 
 class AuditLogMixin:
-    agenda_item: AgendaItem | None
-    meeting: Meeting | None
-
     def get_additional_data(self):
         """
         Annotate logentry with the organisation (o), meeting (m) and agenda item (ai).
@@ -93,6 +90,9 @@ class AgendaItemContext(AuditLogMixin, ABCModel):
 
     class Meta:
         abstract = True
+
+    # Annotations
+    agenda_item_id: int | None
 
 
 class MeetingContext(AuditLogMixin, ABCModel):

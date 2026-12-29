@@ -119,7 +119,7 @@ def run_permission_tests(
     tester: APITestCase,
     *,
     url: str,
-    data: dict = None,
+    data: dict | None = None,
     method: str = "get",
     expected: list | tuple,
     **kwargs,

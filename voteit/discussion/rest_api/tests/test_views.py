@@ -26,10 +26,10 @@ class DiscussionPostAPITests(APITestCase):
         cls.post_one = cls.ai.discussions.create(body="One for open")
         cls.ai_private: AgendaItem = cls.meeting.agenda_items.create(title="Private")
         cls.post_two = cls.ai_private.discussions.create(body="Two for private")
-        cls.participant: User = User.objects.create_user("participant")
-        cls.discusser: User = User.objects.create_user("discusser")
-        cls.moderator: User = User.objects.create_user("moderator")
-        cls.outsider: User = User.objects.create_user("outsider")
+        cls.participant = User.objects.create_user("participant")
+        cls.discusser = User.objects.create_user("discusser")
+        cls.moderator = User.objects.create_user("moderator")
+        cls.outsider = User.objects.create_user("outsider")
         cls.meeting.add_roles(cls.participant, ROLE_PARTICIPANT)
         cls.meeting.add_roles(cls.discusser, ROLE_DISCUSSER)
         cls.meeting.add_roles(cls.moderator, ROLE_MODERATOR)
@@ -220,10 +220,10 @@ class ExportDiscussionsViewSetTests(APITestCase):
     def setUpTestData(cls):
         cls.meeting: Meeting = Meeting.objects.get(pk=1)
         cls.ai = AgendaItem.objects.get(pk=1)
-        cls.participant: User = User.objects.get(
+        cls.participant = User.objects.get(
             username="participant",
         )
-        cls.moderator: User = User.objects.get(username="moderator")
+        cls.moderator = User.objects.get(username="moderator")
         cls.group: MeetingGroup = cls.meeting.groups.get(pk=1)
         cls.disc_one = cls.ai.discussions.create(
             body="one little piggy",

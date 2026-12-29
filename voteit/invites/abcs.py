@@ -14,6 +14,8 @@ from voteit.invites.exceptions import DataColValidationError
 
 
 if TYPE_CHECKING:
+    from django_stubs_ext import StrOrPromise
+
     from voteit.invites.models import MeetingInvite
     from voteit.meeting.models import Meeting
     from voteit.invites.registries import InviteAdapterRegistry
@@ -66,19 +68,24 @@ class InviteDataAdapter(ABC):
     def __init__(self, invite: MeetingInvite):
         self.invite = invite
 
-    @property
-    @abstractmethod
-    def name(cls) -> str:
-        """
-        ID-like name and namespace. Right now same as column. Keep it short!
-        """
+    if TYPE_CHECKING:
+        name: str
+        schema: type[BaseModel]
+    else:
 
-    @property
-    @abstractmethod
-    def schema(self) -> type[BaseModel]: ...
+        @property
+        @abstractmethod
+        def name(cls) -> str:
+            """
+            ID-like name and namespace. Right now same as column. Keep it short!
+            """
+
+        @property
+        @abstractmethod
+        def schema(self) -> type[BaseModel]: ...
 
     @classproperty
-    def title(self) -> str | _:
+    def title(self) -> StrOrPromise:
         return self.name.title()
 
     @classmethod
@@ -96,7 +103,7 @@ class InviteDataAdapter(ABC):
         return colidx
 
     @classmethod
-    def preflight(cls, columns: list[str], rows: list[list[str]]):
+    def preflight(cls, columns: list[str], rows: list[list[str | int | None]]):
         """
         Iterate and validate/transform data. This is an initial check that should follow these rules:
         - Don't touch the database - no validation of existing data.
@@ -134,7 +141,7 @@ class InviteDataAdapter(ABC):
 
     @classmethod
     def get_row_values(
-        cls, columns: list[str], rows: list[list[str, None, int]]
+        cls, columns: list[str], rows: list[list[str | int | None]]
     ) -> set[str]:
         """
         >>> class Dummy(InviteDataAdapter):

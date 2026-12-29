@@ -294,7 +294,7 @@ class MeetingInviteViewSet(
             vd = serializer.validated_data
             meeting = vd["meeting"]
             columns: list[str] = vd["columns"]
-            rows: list[list[str]] = vd["rows"]
+            rows: list[list[str | int | None]] = vd["rows"]
             roles_per_row: list[list[str]] = vd["roles_per_row"]
             dryrun: bool = vd["dryrun"]
 

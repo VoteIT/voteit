@@ -3,7 +3,6 @@ from __future__ import annotations
 import functools
 import uuid
 from abc import abstractmethod
-from datetime import datetime
 from logging import getLogger
 from operator import or_
 from typing import TYPE_CHECKING
@@ -79,34 +78,34 @@ class User(AuditLogMixin, AbstractUser):
     userid_validator = UserIDValidator()
 
     # Note that this is only null to make testing easier, it should never be null!
-    organisation: Organisation | None = models.ForeignKey(
+    organisation: models.ForeignKey[Organisation | None] = models.ForeignKey(
         "organisation.Organisation",
         on_delete=models.CASCADE,
         null=True,
         related_name="users",
     )
     # Some meetings may require this to be set
-    userid: str | None = models.CharField(
+    userid = models.CharField(
         max_length=50,
         blank=True,
         null=True,
         validators=[userid_validator],
     )
-    identity_id: str | None = models.CharField(max_length=80, blank=True, null=True)
-    img_url: str | None = models.URLField(
+    identity_id = models.CharField(max_length=80, blank=True, null=True)
+    img_url = models.URLField(
         "Profile image url", blank=True, null=True
     )  # FIXME Validator and scheme
-    image: str | None = models.FileField(
+    image = models.FileField(
         upload_to=user_image_upload_to,
         validators=[ImageValidator()],
         blank=True,
         null=True,
     )
     # GDPR: when the user asked to have their data removed. Null means no request.
-    removal_requested: datetime | None = models.DateTimeField(blank=True, null=True)
+    removal_requested = models.DateTimeField(blank=True, null=True)
     # When personal data was blanked by voteit.core.anonymise. The row stays for
     # everything that references it.
-    anonymised: datetime | None = models.DateTimeField(blank=True, null=True)
+    anonymised = models.DateTimeField(blank=True, null=True)
 
     class Meta:
         constraints = [
@@ -125,6 +124,7 @@ class User(AuditLogMixin, AbstractUser):
     # Annotations
     last_read_set: models.QuerySet
     organisation_id: int | None
+    organisation_roles: models.QuerySet
     meeting_roles: models.QuerySet
     meeting_tags: models.QuerySet[ParticipantTags]
     social_auth: models.QuerySet[UserSocialAuth]
@@ -147,19 +147,19 @@ class RoleContextMixin(OrganisationContext):
 
     @property
     @abstractmethod
-    def roles_cls(self) -> Roles:
+    def roles_cls(self) -> type[Roles]:
         """
         Return the Roles class that this context uses.
         """
 
-    def add_roles(self, user: User, *roles: Role) -> set[Role] | None:
+    def add_roles(self, user: User, *roles: Role | str) -> set[Role] | None:
         assert isinstance(user, User)
         roles_model, created = self.roles_cls.objects.get_or_create(
             user=user, context=self
         )
         return roles_model.add(*roles)
 
-    def remove_roles(self, user: User, *roles: Role) -> set[Role] | None:
+    def remove_roles(self, user: User, *roles: Role | str) -> set[Role] | None:
         assert isinstance(user, User)
         roles_model = self.roles_cls.objects.filter(user=user, context=self).first()
         if roles_model is not None:
@@ -214,7 +214,7 @@ class Roles(ABCModel):
     valid_roles: dict[str, Role]
 
     # It's a good idea to override the user relation to have a sane related_name
-    user: User = models.ForeignKey(
+    user: models.ForeignKey[User] = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="roles_%(app_label)s_%(class)s",
@@ -326,22 +326,22 @@ class Roles(ABCModel):
 
 
 class BaseContent(RulesModelMixin, ABCModel):
-    body: str = RichTextField(blank=True, default="", html_cleaner=strict_clean_html)
-    created: datetime = models.DateTimeField(editable=False, default=now)
-    author: User | None = models.ForeignKey(
+    body = RichTextField(blank=True, default="", html_cleaner=strict_clean_html)
+    created = models.DateTimeField(editable=False, default=now)
+    author: models.ForeignKey[User | None] = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
         editable=False,
         null=True,
         related_name="author_%(app_label)s_%(class)s",
     )
-    modified: datetime = models.DateTimeField(editable=False, auto_now=True)
+    modified = models.DateTimeField(editable=False, auto_now=True)
     mentions = models.ManyToManyField(
         settings.AUTH_USER_MODEL,
         related_name="mentions_%(app_label)s_%(class)s",
         blank=True,
     )
-    tags: list[str] = ArrayField(
+    tags = ArrayField(
         models.CharField(max_length=100), default=list, blank=True, editable=True
     )
 

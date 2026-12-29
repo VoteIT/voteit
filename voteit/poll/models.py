@@ -11,7 +11,6 @@ from typing import TYPE_CHECKING
 
 from auditlog.registry import auditlog
 from django.conf import settings
-from django.contrib.auth.models import AbstractUser
 from django.core.serializers.json import DjangoJSONEncoder
 from django.db import IntegrityError
 from django.db import models
@@ -39,6 +38,7 @@ from voteit.proposal.statemachines import ProposalStateMachine
 from voteit.stats.registry import history_log
 
 if TYPE_CHECKING:
+    from voteit.core.models import User
     from voteit.agenda.models import AgendaItem
     from voteit.meeting.models import Meeting
     from voteit.poll.abcs import PollMethod
@@ -74,28 +74,28 @@ class ElectoralRegister(RulesModelMixin, MeetingContext):
     """
 
     name = "electoral_register"
-    created: datetime = models.DateTimeField(editable=False, default=now)
-    source: str | None = models.CharField(max_length=20, null=True, blank=True)
-    meeting: Meeting | None = models.ForeignKey(
+    created = models.DateTimeField(editable=False, default=now)
+    source = models.CharField(max_length=20, null=True, blank=True)
+    meeting: models.ForeignKey[Meeting | None] = models.ForeignKey(
         "meeting.Meeting",
         on_delete=models.CASCADE,
         related_name="electoral_registers",
         null=True,
     )
-    voter_data: dict = models.JSONField(default=dict)
+    voter_data: models.JSONField[dict, dict] = models.JSONField(default=dict)
 
     @staticmethod
-    def _voter_key(user: AbstractUser | int | str) -> str:
+    def _voter_key(user: User | int | str) -> str:
         if isinstance(user, str):
             return user
         if isinstance(user, int):
             return str(user)
         return str(user.pk)
 
-    def has_voter(self, user: AbstractUser | int | str) -> bool:
+    def has_voter(self, user: User | int | str) -> bool:
         return self._voter_key(user) in self.voter_data
 
-    def get_voter_weight(self, user: AbstractUser) -> int:
+    def get_voter_weight(self, user: User) -> int:
         key = self._voter_key(user)
         if key not in self.voter_data:
             raise KeyError(f"User {user.pk} not in electoral register")
@@ -143,7 +143,7 @@ class ElectoralRegister(RulesModelMixin, MeetingContext):
         super().save(**kw)
 
     class QuerySet(models.QuerySet):
-        def for_user(self, user: AbstractUser):
+        def for_user(self, user: User):
             # Note: This returns _all_ ERs from any meeting where a user is a participant!
             return self.filter(meeting__participants=user).distinct()
 
@@ -151,7 +151,7 @@ class ElectoralRegister(RulesModelMixin, MeetingContext):
         def get_queryset(self):
             return ElectoralRegister.QuerySet(self.model, using=self._db)
 
-        def for_user(self, user: AbstractUser):
+        def for_user(self, user: User):
             return self.get_queryset().for_user(user)
 
     objects = Manager()
@@ -198,58 +198,60 @@ class Poll(BaseContent, MeetingContext, AgendaItemContext, StateMachineModelMixi
     name = "poll"
     state_machine_name = "voteit.poll.statemachines.PollStateMachine"
     sm: PollStateMachine
-    state: str = models.CharField(
+    state = models.CharField(
         default=PollStateMachine.initial_state.value,
         choices=[(s.value, str(s.name)) for s in PollStateMachine.states],
         max_length=20,
     )
-    title: str = models.CharField(max_length=70)
-    meeting: Meeting | None = models.ForeignKey(
+    title = models.CharField(max_length=70)
+    meeting: models.ForeignKey[Meeting | None] = models.ForeignKey(
         "meeting.Meeting", on_delete=models.CASCADE, related_name="polls", null=True
     )
-    agenda_item: AgendaItem | None = models.ForeignKey(
+    agenda_item: models.ForeignKey[AgendaItem | None] = models.ForeignKey(
         "agenda.AgendaItem", on_delete=models.CASCADE, null=True, related_name="polls"
     )
     proposals = models.ManyToManyField("proposal.Proposal", related_name="polls")
-    method_name: str = models.CharField(max_length=20)
-    settings_data: dict | None = models.JSONField(null=True, blank=True)
-    created: datetime = models.DateTimeField(editable=False, default=now)
-    started: datetime | None = models.DateTimeField(editable=False, null=True)
-    closed: datetime | None = models.DateTimeField(editable=False, null=True)
-    electoral_register: ElectoralRegister | None = models.ForeignKey(
+    method_name = models.CharField(max_length=20)
+    settings_data: models.JSONField[dict | None, dict | None] = models.JSONField(
+        null=True, blank=True
+    )
+    created = models.DateTimeField(editable=False, default=now)
+    started = models.DateTimeField(editable=False, null=True)
+    closed = models.DateTimeField(editable=False, null=True)
+    electoral_register: models.ForeignKey[ElectoralRegister | None] = models.ForeignKey(
         "ElectoralRegister",
         on_delete=models.SET_NULL,
         editable=False,
         null=True,
         related_name="polls",
     )
-    ballot_data: str | None = models.TextField(
+    ballot_data = models.TextField(
         verbose_name="JSON-serialized ballot data", editable=False, null=True
     )
-    ballot_checksum: str | None = models.CharField(
+    ballot_checksum = models.CharField(
         verbose_name="SHA512 checksum of ballot data",
         max_length=128,
         editable=False,
         null=True,
     )
-    abstains: int = models.PositiveIntegerField(
+    abstains = models.PositiveIntegerField(
         verbose_name="Abstentions",
         default=0,
         editable=False,
     )
-    result_data: dict | None = models.JSONField(
+    result_data: models.JSONField[dict | None, dict | None] = models.JSONField(
         verbose_name="JSON-serialized result data",
         editable=False,
         null=True,
         encoder=DjangoJSONEncoder,
     )
-    p_ord: str = models.CharField(
+    p_ord = models.CharField(
         verbose_name="Proposal ordering",
         default="c",
         choices=P_ORD_CHOICES,
         max_length=1,
     )
-    withheld_result: bool = models.BooleanField(
+    withheld_result = models.BooleanField(
         verbose_name="Withheld result",
         default=False,
     )
@@ -542,14 +544,14 @@ class Vote(RulesModelMixin, models.Model):
     """Contains data on the users vote in a specific poll."""
 
     name = "vote"
-    user: AbstractUser = models.ForeignKey(
+    user: models.ForeignKey[User] = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.RESTRICT
     )
-    poll: Poll = models.ForeignKey(Poll, on_delete=models.CASCADE, related_name="votes")
-    created: datetime = models.DateTimeField(editable=False, default=now)
-    changed: datetime = models.DateTimeField(editable=False, auto_now=True)
-    abstain: bool = models.BooleanField(default=False)
-    vote_data: str | None = models.TextField(
+    poll = models.ForeignKey(Poll, on_delete=models.CASCADE, related_name="votes")
+    created = models.DateTimeField(editable=False, default=now)
+    changed = models.DateTimeField(editable=False, auto_now=True)
+    abstain = models.BooleanField(default=False)
+    vote_data = models.TextField(
         null=True, blank=True
     )  # This field should contain the value from PollMethod
 
@@ -605,6 +607,10 @@ class Vote(RulesModelMixin, models.Model):
 
     objects: VoteQuerySet = VoteQuerySet.as_manager()
 
+    # Annotations
+    user_id: int
+    poll_id: int
+
 
 @auditlog.register(
     exclude_fields=["id"],
@@ -619,17 +625,17 @@ class VoteTransfer(MeetingContext, RulesModelMixin):
     """
 
     name = "vote_transfer"
-    meeting: Meeting = models.ForeignKey(
+    meeting: models.ForeignKey[Meeting] = models.ForeignKey(
         "meeting.Meeting",
         on_delete=models.CASCADE,
         related_name="vote_transfers",
     )
-    source: AbstractUser = models.ForeignKey(
+    source: models.ForeignKey[User] = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="+",
     )
-    target: AbstractUser = models.ForeignKey(
+    target: models.ForeignKey[User] = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="+",

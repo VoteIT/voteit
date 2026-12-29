@@ -34,7 +34,7 @@ class OrganisationChangedTests(TestCase):
 class OrganisationChannelSubscribedTests(TestCase):
     def setUp(self):
         self.org: Organisation = Organisation.objects.create(title="Test org")
-        self.user: User = self.org.users.create(username="user")
+        self.user = self.org.users.create(username="user")
         self.org.add_roles(self.user, "org_manager")
 
     def test_roles_in_app_state(self):

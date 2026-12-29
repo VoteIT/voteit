@@ -88,11 +88,11 @@ class Connection(models.Model):
     decoupled from user deletion.
     """
 
-    user_id: int = models.PositiveBigIntegerField()
-    channel_name: str = models.CharField(max_length=150)
-    connected_at: datetime = models.DateTimeField(default=now, blank=True)
-    last_action: datetime = models.DateTimeField(default=now, blank=True)
-    code: int | None = models.PositiveSmallIntegerField(null=True, blank=True)
+    user_id = models.PositiveBigIntegerField()
+    channel_name = models.CharField(max_length=150)
+    connected_at = models.DateTimeField(default=now, blank=True)
+    last_action = models.DateTimeField(default=now, blank=True)
+    code = models.PositiveSmallIntegerField(null=True, blank=True)
 
     class Meta:
         ordering = ("-last_action",)

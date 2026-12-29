@@ -34,7 +34,7 @@ logger = getLogger(__name__)
 )
 class MeetingComponent(Component, MeetingContext):
     name: str = "meeting_component"
-    meeting: Meeting = models.ForeignKey(
+    meeting: models.ForeignKey[Meeting] = models.ForeignKey(
         "meeting.Meeting", on_delete=models.CASCADE, related_name="components"
     )
 
@@ -48,7 +48,7 @@ class MeetingComponent(Component, MeetingContext):
             ),
         ]
 
-    def get_registry(self) -> Registry[str, ComponentAdapter]:
+    def get_registry(self) -> Registry[type[ComponentAdapter]]:
         return get_meeting_component_adapters()
 
 
@@ -62,7 +62,7 @@ class MeetingComponent(Component, MeetingContext):
 )
 class OrganisationComponent(Component, OrganisationContext):
     name: str = "organisation_component"
-    organisation: Organisation = models.ForeignKey(
+    organisation: models.ForeignKey[Organisation] = models.ForeignKey(
         "organisation.Organisation", on_delete=models.CASCADE, related_name="components"
     )
 
@@ -70,5 +70,5 @@ class OrganisationComponent(Component, OrganisationContext):
         verbose_name = "Organisation component"
         verbose_name_plural = "Organisation components"
 
-    def get_registry(self) -> Registry[str, ComponentAdapter]:
+    def get_registry(self) -> Registry[type[ComponentAdapter]]:
         return get_organisation_component_adapters()

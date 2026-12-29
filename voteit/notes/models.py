@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from datetime import datetime
 from typing import TYPE_CHECKING
 
 from django.conf import settings
@@ -15,35 +14,35 @@ from voteit.notes import NoteIntent
 from voteit.proposal.models import Proposal
 
 if TYPE_CHECKING:
-    from voteit.core.models import User as UserType
+    from voteit.core.models import User
 
 
 class Note(MeetingContext):
     name = "note"
-    meeting: Meeting = models.ForeignKey(
+    meeting = models.ForeignKey(
         Meeting,
         on_delete=models.CASCADE,
         related_name="notes",
         editable=False,
     )
-    proposal: Proposal = models.ForeignKey(
+    proposal = models.ForeignKey(
         Proposal,
         on_delete=models.CASCADE,
         related_name="+",
     )
-    user: UserType = models.ForeignKey(
+    user: models.ForeignKey[User] = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="notes",
     )
-    body: str = RichTextField(blank=True, default="", html_cleaner=strict_clean_html)
-    intent: str = models.CharField(
+    body = RichTextField(blank=True, default="", html_cleaner=strict_clean_html)
+    intent = models.CharField(
         max_length=1,
         blank=True,
         choices=NoteIntent,
         default=NoteIntent.BLANK,
     )
-    created: datetime = models.DateTimeField(
+    created = models.DateTimeField(
         editable=False,
         default=now,
     )
