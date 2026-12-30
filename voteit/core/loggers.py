@@ -18,7 +18,14 @@ if TYPE_CHECKING:
     from voteit.core.role import Role
 
 
-class OnCommitAdapterMixin:
+if TYPE_CHECKING:
+    # What the mixins are mixed into
+    _AdapterBase = LoggerAdapter
+else:
+    _AdapterBase = object
+
+
+class OnCommitAdapterMixin(_AdapterBase):
     """
     If there's an active transaction, delay the logging until after commit.
     Any exception will cause the log to be thrown away, but this is the point!
@@ -35,7 +42,7 @@ class OnCommitAdapterMixin:
             on_commit(lambda: self.logger.log(level, msg, *args, **kwargs))
 
 
-class EventAdapterMixin:
+class EventAdapterMixin(_AdapterBase):
     def process(self, msg, kwargs):
         msg, kwargs = super().process(msg, kwargs)
         if request := kwargs.pop("request", None):

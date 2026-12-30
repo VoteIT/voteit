@@ -605,7 +605,7 @@ class Vote(RulesModelMixin, models.Model):
             raise PollError("A vote must have vote data or abstain")
         super().save(**kw)
 
-    objects: VoteQuerySet = VoteQuerySet.as_manager()
+    objects: VoteQuerySet = VoteQuerySet.as_manager()  # pyright: ignore[reportAssignmentType]
 
     # Annotations
     user_id: int

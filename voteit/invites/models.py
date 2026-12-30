@@ -362,6 +362,16 @@ class MeetingInvite(RulesModelMixin, MeetingContext, StateMachineModelMixin):
     used_by_id: int | None
 
 
+if TYPE_CHECKING:
+    from django.db.models.fields.related_descriptors import RelatedManager
+
+    class RelatedMeetingInviteManager(
+        RelatedManager[MeetingInvite],  # pyright: ignore[reportGeneralTypeIssues]
+        MeetingInviteManager,
+    ):
+        """Type of ``meeting.invites``."""
+
+
 @auditlog.register(
     include_fields=[
         "meeting_group",

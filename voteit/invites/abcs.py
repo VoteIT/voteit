@@ -84,9 +84,13 @@ class InviteDataAdapter(ABC):
         @abstractmethod
         def schema(self) -> type[BaseModel]: ...
 
-    @classproperty
-    def title(self) -> StrOrPromise:
-        return self.name.title()
+    if TYPE_CHECKING:
+        title: StrOrPromise
+    else:
+
+        @classproperty
+        def title(self) -> StrOrPromise:
+            return self.name.title()
 
     @classmethod
     def check_column_req(cls, columns: list[str]):

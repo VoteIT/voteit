@@ -111,7 +111,7 @@ class Connection(models.Model):
             ),
         ]
 
-    objects = ConnectionQuerySet.as_manager()
+    objects: ConnectionQuerySet = ConnectionQuerySet.as_manager()  # pyright: ignore[reportAssignmentType]
 
     def __str__(self):
         state = "open" if self.code is None else f"closed ({self.code})"

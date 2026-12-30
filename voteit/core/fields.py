@@ -2,6 +2,7 @@ from logging import getLogger
 
 from django.core.exceptions import ValidationError
 from django.db import models
+from typing import TYPE_CHECKING
 from typing import Callable
 from typing import Iterable
 
@@ -33,7 +34,13 @@ class RichTextField(models.TextField):
         return cleaned_value
 
 
-class RolesField(models.CharField):
+if TYPE_CHECKING:
+    _RolesFieldBase = models.CharField[Iterable[Role | str], list[str]]
+else:
+    _RolesFieldBase = models.CharField
+
+
+class RolesField(_RolesFieldBase):
     """
     Charfield that only accepts valid roles and stores them as a sorted string.
 

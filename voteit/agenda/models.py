@@ -175,7 +175,7 @@ class AgendaItem(
         )
         return last_read
 
-    objects = AgendaItemQuerySet.as_manager()
+    objects: AgendaItemQuerySet = AgendaItemQuerySet.as_manager()  # pyright: ignore[reportAssignmentType]
 
     # Annotations
     meeting_id: int

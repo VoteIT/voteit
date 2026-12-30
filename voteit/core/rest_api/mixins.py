@@ -1,5 +1,6 @@
 from abc import ABC
 from abc import abstractmethod
+from typing import TYPE_CHECKING
 
 from django.conf import settings
 from django.core.exceptions import ObjectDoesNotExist
@@ -21,6 +22,13 @@ from voteit.core.rest_api.serializers import SMEventSerializer
 from voteit.core.rest_api.utils import perm_denied_msg
 
 
+if TYPE_CHECKING:
+    # What the mixins are mixed into
+    from rest_framework.viewsets import GenericViewSet as _ViewSetBase
+else:
+    _ViewSetBase = object
+
+
 def _sm_to_mermaid(sm_class) -> str:
     lines = ["stateDiagram-v2", f"    [*] --> {sm_class.initial_state.id}"]
     for state in sm_class.states:
@@ -32,7 +40,7 @@ def _sm_to_mermaid(sm_class) -> str:
     return "\n".join(lines)
 
 
-class VerboseAutoPermissionViewSetMixin(RulesAutoPermissionViewSetMixin):
+class VerboseAutoPermissionViewSetMixin(RulesAutoPermissionViewSetMixin, _ViewSetBase):
     permission_type_map = {
         **RulesAutoPermissionViewSetMixin.permission_type_map,
         "metadata": None,
@@ -92,7 +100,7 @@ class ModelContextMixin(ABC):
             )
 
 
-class StateMachineMixin:
+class StateMachineMixin(_ViewSetBase):
     instance: StateMachineModelMixin
 
     def get_view_description(self, html=False):

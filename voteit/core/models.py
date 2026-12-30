@@ -145,12 +145,16 @@ def real_user_only(method):
 class RoleContextMixin(OrganisationContext):
     """A model where roles can be assigned."""
 
-    @property
-    @abstractmethod
-    def roles_cls(self) -> type[Roles]:
-        """
-        Return the Roles class that this context uses.
-        """
+    if TYPE_CHECKING:
+        roles_cls: type[Roles]
+    else:
+
+        @property
+        @abstractmethod
+        def roles_cls(self) -> type[Roles]:
+            """
+            Return the Roles class that this context uses.
+            """
 
     def add_roles(self, user: User, *roles: Role | str) -> set[Role] | None:
         assert isinstance(user, User)

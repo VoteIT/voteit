@@ -21,6 +21,8 @@ from voteit.speaker.abcs import SpeakerSystemContext
 from voteit.stats.registry import history_log
 
 if TYPE_CHECKING:
+    from django.db.models.fields.related_descriptors import RelatedManager
+
     from voteit.core.models import User
     from voteit.speaker.models import SpeakerListSystem
 
@@ -134,7 +136,7 @@ class Room(RulesModelMixin, SpeakerSystemContext, MeetingContext):
     meeting_id: int
     sls: SpeakerListSystem | None
     poll_id: int | None
-    highlighted_proposals: models.Manager
+    highlighted_proposals: RelatedManager[HighlightProposal]
     objects: models.Manager
 
 

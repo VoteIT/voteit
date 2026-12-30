@@ -28,7 +28,7 @@ def is_author(user: User, instance: Model) -> bool:
 
 
 @predicate
-def is_author_or_group_author_member(user: User, instance: Model) -> bool:
+def is_author_or_group_author_member(user: User, instance: Model) -> bool | None:
     """
     Generic check against object with author and meeting_group attribute.
     If user isn't an author, it needs to be within the meeting group that's the author.

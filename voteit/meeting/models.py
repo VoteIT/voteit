@@ -31,6 +31,7 @@ from voteit.poll.utils import (
 from voteit.stats.registry import history_log
 
 if TYPE_CHECKING:
+    from voteit.invites.models import RelatedMeetingInviteManager
     from voteit.core.models import User
     from voteit.access_policy.models import AccessPolicy
     from voteit.active.models import ActiveUser
@@ -366,7 +367,7 @@ class Meeting(
     objects = Manager()
     organisation_id: int
     groups: models.QuerySet
-    invites: models.QuerySet
+    invites: RelatedMeetingInviteManager
     electoral_registers: models.QuerySet
     agenda_items: models.QuerySet
     last_read_set: models.QuerySet
