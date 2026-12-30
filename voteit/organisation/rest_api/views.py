@@ -524,7 +524,7 @@ class RemovalRequestsViewSet(viewsets.GenericViewSet):
     removing them would affect. Org managers only.
     """
 
-    request: AuthenticatedRequest  # pyright: ignore[reportIncompatibleVariableOverride]
+    request: AuthenticatedRequest
 
     serializer_class = serializers.RemovalRequestSerializer
     expected_default_http_status = 403

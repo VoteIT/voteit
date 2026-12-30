@@ -63,7 +63,7 @@ User = get_user_model()
 
 @router.register("users", "users")
 class UserSearchViewSet(ModelContextMixin, viewsets.ReadOnlyModelViewSet):
-    request: AuthenticatedRequest  # pyright: ignore[reportIncompatibleVariableOverride]
+    request: AuthenticatedRequest
     serializer_class = UserSerializer
     filter_backends = (
         ActionAnnotatedDjangoFilterBackend,

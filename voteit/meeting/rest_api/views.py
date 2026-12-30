@@ -59,7 +59,7 @@ class MeetingViewSet(
     StateMachineMixin,
     viewsets.ModelViewSet,
 ):
-    request: AuthenticatedRequest  # pyright: ignore[reportIncompatibleVariableOverride]
+    request: AuthenticatedRequest
     model = Meeting
     serializer_class = serializers.MeetingDetailSerializer
     serializer_classes = {

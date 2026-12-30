@@ -77,7 +77,7 @@ class PollViewSet(VerboseAutoPermissionViewSetMixin, StateMachineMixin, ModelVie
 
 @router.register("electoral-registers", basename="electoral-registers")
 class ElectoralRegisterViewSet(ReadOnlyModelViewSet):
-    request: AuthenticatedRequest  # pyright: ignore[reportIncompatibleVariableOverride]
+    request: AuthenticatedRequest
     serializer_class = serializers.ElectoralRegisterSerializer
     filterset_class = ForceMeetingWithRoleFilter
     # filterset_fields = ("meeting",)
@@ -250,7 +250,7 @@ class ElectoralRegisterPoliciesViewSet(ViewSet):
 
 @router.register("export-electoral-register", basename="export-electoral-register")
 class ExportERViewSet(viewsets.GenericViewSet):
-    request: AuthenticatedRequest  # pyright: ignore[reportIncompatibleVariableOverride]
+    request: AuthenticatedRequest
     model = ElectoralRegister
     serializer_class = serializers.VoterExportSerializer
 

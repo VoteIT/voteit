@@ -36,7 +36,7 @@ __all__ = [
 class ProposalViewSet(
     VerboseAutoPermissionViewSetMixin, StateMachineMixin, ModelViewSet
 ):
-    request: AuthenticatedRequest  # pyright: ignore[reportIncompatibleVariableOverride]
+    request: AuthenticatedRequest
     serializer_class = serializers.GenericProposalSerializer  # Morphic
     permission_type_map = {
         **VerboseAutoPermissionViewSetMixin.permission_type_map,

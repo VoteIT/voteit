@@ -526,7 +526,7 @@ class HandleMatchedInvitesViewSet(
     no explicit object-level permission check is performed.
     """
 
-    request: AuthenticatedRequest  # pyright: ignore[reportIncompatibleVariableOverride]
+    request: AuthenticatedRequest
 
     serializer_class = serializers.MatchedInviteSerializer
 

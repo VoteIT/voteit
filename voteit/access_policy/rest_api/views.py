@@ -21,7 +21,7 @@ logger = getLogger(__name__)
 
 @router.register("access-policies", basename="access-policies")
 class AccessPoliciesViewSet(ReadOnlyModelViewSet):
-    request: AuthenticatedRequest  # pyright: ignore[reportIncompatibleVariableOverride]
+    request: AuthenticatedRequest
     model = Meeting
     serializer_class = serializers.MeetingAccessPoliciesSerializer
 
@@ -31,7 +31,7 @@ class AccessPoliciesViewSet(ReadOnlyModelViewSet):
 
 @router.register("access-policy-automatic", basename="access-policy-automatic")
 class AutomaticAccessViewSet(VerboseAutoPermissionViewSetMixin, ModelViewSet):
-    request: AuthenticatedRequest  # pyright: ignore[reportIncompatibleVariableOverride]
+    request: AuthenticatedRequest
     serializer_class = serializers.AutomaticAccessSerializer
     permission_type_map = {
         **VerboseAutoPermissionViewSetMixin.permission_type_map,

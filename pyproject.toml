@@ -177,3 +177,5 @@ exclude = ["**/migrations", "**/__pycache__"]
 stubPath = "typings"
 venvPath = "."
 venv = ".venv"
+# Django and DRF override `class Meta` without inheriting from the parent's
+reportIncompatibleVariableOverride = false
