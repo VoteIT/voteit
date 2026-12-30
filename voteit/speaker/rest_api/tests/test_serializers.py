@@ -197,13 +197,13 @@ class SpeakerExportSerializerTests(TestCase):
             agenda_item=cls.ai, title="SpeakerList 3"
         )
         speaker_lists = [cls.slist1, cls.slist2, cls.slist3]
-        cls.user_one: User = cls.slist1.speakers.create(
+        cls.user_one = cls.slist1.speakers.create(
             username="one", first_name="One", last_name="Usersson"
         )
-        cls.user_two: User = cls.slist1.speakers.create(
+        cls.user_two = cls.slist1.speakers.create(
             username="two", first_name="Two", last_name="Usersson"
         )
-        cls.user_three: User = cls.slist1.speakers.create(
+        cls.user_three = cls.slist1.speakers.create(
             username="three", first_name="Three", last_name="Usersson"
         )
         cls.meeting.add_roles(cls.user_one, ROLE_PARTICIPANT)

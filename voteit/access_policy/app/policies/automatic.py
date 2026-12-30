@@ -2,8 +2,6 @@ from __future__ import annotations
 from logging import getLogger
 
 from auditlog.registry import auditlog
-from django.contrib.auth.models import AbstractUser
-from django.db import models
 from django.utils.translation import gettext_lazy as _
 from typing import TYPE_CHECKING
 
@@ -13,7 +11,7 @@ from voteit.core.fields import RolesField
 from voteit.meeting.models import MeetingRoles
 
 if TYPE_CHECKING:
-    from voteit.core.role import Role
+    from voteit.core.models import User
 
 __all__ = ["AutomaticAccess"]
 
@@ -32,14 +30,12 @@ class AutomaticAccess(AccessPolicy):
     Give access to any user that requests access.
     """
 
-    name: str = "automatic"
-    title: str = _("Give users access automatically")
-    roles_given: list[Role] = RolesField(
+    name = "automatic"
+    title = _("Give users access automatically")
+    roles_given = RolesField(
         max_length=60, role_choices=MeetingRoles.valid_roles.values()
     )
 
-    def assign(self, user: AbstractUser):
+    def assign(self, user: User):
         if self.roles_given:
             self.meeting.add_roles(user, *self.roles_given)
-
-    objects: models.Manager

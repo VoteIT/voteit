@@ -1,5 +1,8 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import rules
-from django.contrib.auth.models import AbstractUser
 
 from voteit.agenda.models import AgendaItem
 from voteit.agenda.statemachines import AgendaItemStateMachine
@@ -9,9 +12,12 @@ from voteit.core.decorators import predicate
 from voteit.core.rules import is_not_archived, is_not_private
 from voteit.meeting.rules import is_moderator, can_view_meeting
 
+if TYPE_CHECKING:
+    from voteit.core.models import User
+
 
 @predicate
-def upcoming_or_ongoing_ai(user: AbstractUser, context: AgendaItemContext):
+def upcoming_or_ongoing_ai(user: User, context: AgendaItemContext):
     return (
         isinstance(context, AgendaItemContext)
         and context.agenda_item is not None
@@ -24,7 +30,7 @@ def upcoming_or_ongoing_ai(user: AbstractUser, context: AgendaItemContext):
 
 
 @predicate
-def upcoming_ongoing_or_private_ai(user: AbstractUser, context: AgendaItemContext):
+def upcoming_ongoing_or_private_ai(user: User, context: AgendaItemContext):
     """For moderators basically"""
     return (
         isinstance(context, AgendaItemContext)
@@ -39,7 +45,7 @@ def upcoming_ongoing_or_private_ai(user: AbstractUser, context: AgendaItemContex
 
 
 @predicate
-def can_view_ai(user: AbstractUser, context: AgendaItemContext) -> bool:
+def can_view_ai(user: User, context: AgendaItemContext) -> bool:
     """Shorthand for checks that decide if related agenda item can be viewed"""
 
     if not isinstance(context, AgendaItemContext):
@@ -51,7 +57,7 @@ def can_view_ai(user: AbstractUser, context: AgendaItemContext) -> bool:
 
 
 @predicate
-def ai_discussion_not_blocked(user: AbstractUser, context: AgendaItemContext) -> bool:
+def ai_discussion_not_blocked(user: User, context: AgendaItemContext) -> bool:
     return (
         isinstance(context, AgendaItemContext)
         and context.agenda_item is not None
@@ -60,7 +66,7 @@ def ai_discussion_not_blocked(user: AbstractUser, context: AgendaItemContext) ->
 
 
 @predicate
-def ai_proposals_not_blocked(user: AbstractUser, context: AgendaItemContext) -> bool:
+def ai_proposals_not_blocked(user: User, context: AgendaItemContext) -> bool:
     return (
         isinstance(context, AgendaItemContext)
         and context.agenda_item is not None
@@ -69,14 +75,14 @@ def ai_proposals_not_blocked(user: AbstractUser, context: AgendaItemContext) -> 
 
 
 @predicate
-def ai_not_archived(user: AbstractUser, context: AgendaItemContext) -> bool:
+def ai_not_archived(user: User, context: AgendaItemContext) -> bool:
     return isinstance(context, AgendaItemContext) and is_not_archived(
         user, context.agenda_item
     )
 
 
 @predicate
-def ai_not_private(user: AbstractUser, context: AgendaItemContext) -> bool:
+def ai_not_private(user: User, context: AgendaItemContext) -> bool:
     return isinstance(context, AgendaItemContext) and is_not_private(
         user, context.agenda_item
     )

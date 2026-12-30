@@ -12,10 +12,10 @@ if TYPE_CHECKING:
 
 
 class ParticipantTags(MeetingContext):
-    user: User = models.ForeignKey(
+    user: models.ForeignKey[User] = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="meeting_tags"
     )
-    meeting: Meeting = models.ForeignKey(
+    meeting = models.ForeignKey(
         Meeting, on_delete=models.CASCADE, related_name="participant_tags"
     )
     tags = models.JSONField(default=dict)
@@ -23,6 +23,5 @@ class ParticipantTags(MeetingContext):
     class Meta:
         unique_together = (("user", "meeting"),)
 
-    objects: models.Manager
     user_id: int
     meeting_id: int

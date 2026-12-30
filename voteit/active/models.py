@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from datetime import datetime
 from typing import TYPE_CHECKING
 
 from auditlog.registry import auditlog
@@ -13,7 +12,7 @@ from voteit.core.abcs import MeetingContext
 from voteit.meeting.models import Meeting
 
 if TYPE_CHECKING:
-    from voteit.core.models import User as UserType
+    from voteit.core.models import User
 
 
 @auditlog.register(
@@ -24,15 +23,15 @@ if TYPE_CHECKING:
 )
 class ActiveUser(RulesModelMixin, MeetingContext):
     name = "active_user"
-    meeting: Meeting = models.ForeignKey(
+    meeting = models.ForeignKey(
         Meeting,
         on_delete=models.CASCADE,
         related_name="active_users",
     )
-    user: UserType = models.ForeignKey(
+    user: models.ForeignKey[User] = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+"
     )
-    created: datetime = models.DateTimeField(editable=False, default=now)
+    created = models.DateTimeField(editable=False, default=now)
 
     class Meta:
         constraints = [

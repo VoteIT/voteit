@@ -16,6 +16,7 @@ from rest_framework.viewsets import ModelViewSet
 from voteit.core.rest_api import router
 from voteit.core.rest_api.mixins import StateMachineMixin
 from voteit.core.rest_api.mixins import VerboseAutoPermissionViewSetMixin
+from voteit.core.rest_api.request import AuthenticatedRequest
 from voteit.meeting.models import Meeting
 from voteit.meeting.roles import ROLE_MODERATOR
 from voteit.proposal import MAX_BULK_PROPOSALS
@@ -35,6 +36,7 @@ __all__ = [
 class ProposalViewSet(
     VerboseAutoPermissionViewSetMixin, StateMachineMixin, ModelViewSet
 ):
+    request: AuthenticatedRequest
     serializer_class = serializers.GenericProposalSerializer  # Morphic
     permission_type_map = {
         **VerboseAutoPermissionViewSetMixin.permission_type_map,

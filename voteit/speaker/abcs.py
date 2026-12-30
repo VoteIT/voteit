@@ -3,7 +3,7 @@ from __future__ import annotations
 from abc import ABC
 from abc import abstractmethod
 from logging import getLogger
-from typing import TYPE_CHECKING, Iterator
+from typing import TYPE_CHECKING, Iterator, cast
 
 from django.db import models
 from pydantic.main import BaseModel
@@ -11,6 +11,7 @@ from pydantic.main import BaseModel
 from voteit.core.abcs import ABCModel
 
 if TYPE_CHECKING:
+    from django_stubs_ext import StrOrPromise
     from voteit.speaker.models import Speaker
     from voteit.speaker.models import SpeakerList
     from voteit.speaker.models import SpeakerListSystem
@@ -19,12 +20,17 @@ logger = getLogger(__name__)
 
 
 class SpeakerSystemContext(ABCModel):
-    @property
-    @abstractmethod
-    def speaker_system(self) -> SpeakerListSystem | None:
-        """
-        Return the speaker_system object. It could be a ForeignKey relation or something that gets the object.
-        """
+    # Unannotated for the same reason as the contexts in voteit.core.abcs
+    if TYPE_CHECKING:
+        speaker_system = cast("models.ForeignKey[SpeakerListSystem | None]", None)
+    else:
+
+        @property
+        @abstractmethod
+        def speaker_system(self) -> SpeakerListSystem | None:
+            """
+            Return the speaker_system object. It could be a ForeignKey relation or something that gets the object.
+            """
 
     class Meta:
         abstract = True
@@ -36,26 +42,32 @@ class ListMethod(ABC):
     def __init__(self, speaker_system: SpeakerListSystem):
         self.speaker_system = speaker_system
 
-    @property
-    @abstractmethod
-    def name(self) -> str:
-        """
-        Unique name for method
-        """
+    if TYPE_CHECKING:
+        name: str
+        title: StrOrPromise
+        description: StrOrPromise
+    else:
 
-    @property
-    @abstractmethod
-    def title(self) -> str:
-        """
-        Human-readable title
-        """
+        @property
+        @abstractmethod
+        def name(self) -> str:
+            """
+            Unique name for method
+            """
 
-    @property
-    @abstractmethod
-    def description(self) -> str:
-        """
-        Human-readable explanation of what this does.
-        """
+        @property
+        @abstractmethod
+        def title(self) -> str:
+            """
+            Human-readable title
+            """
+
+        @property
+        @abstractmethod
+        def description(self) -> str:
+            """
+            Human-readable explanation of what this does.
+            """
 
     @abstractmethod
     def reorder(

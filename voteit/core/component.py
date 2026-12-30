@@ -1,13 +1,14 @@
 from inspect import isclass
 from inspect import isfunction
+from typing import Any
 from typing import Dict
 from typing import TypeVar
-from typing import Union
 from typing import overload
 
 from typing import Callable
 
 T = TypeVar("T")
+FactoryT = TypeVar("FactoryT")
 
 
 class Registry(Dict[str, T]):
@@ -52,12 +53,12 @@ class Registry(Dict[str, T]):
         super().__init__()
 
     @overload
-    def __call__(self, factory: T) -> T: ...
+    def __call__(self, factory_or_name: str) -> Callable[[FactoryT], FactoryT]: ...
 
     @overload
-    def __call__(self, name: str) -> Callable[[T], T]: ...
+    def __call__(self, factory_or_name: FactoryT) -> FactoryT: ...
 
-    def __call__(self, factory_or_name: Union[T, str]):
+    def __call__(self, factory_or_name: Any) -> Any:
         if isinstance(factory_or_name, str):
 
             def _decorator(cls):

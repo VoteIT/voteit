@@ -1,10 +1,10 @@
 from __future__ import annotations
 
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 from auditlog.registry import auditlog
 from django.conf import settings
-from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.db.models import Max
 from django.db.models import OuterRef
@@ -25,6 +25,13 @@ __all__ = ("AgendaItem", "LastRead")
 
 from voteit.stats.registry import history_log
 
+if TYPE_CHECKING:
+    from voteit.discussion.models import DiscussionPost
+    from voteit.poll.models import Poll
+    from voteit.proposal.models import Proposal, TextDocument, TextParagraph
+    from voteit.speaker.models import SpeakerList
+    from voteit.core.models import User
+
 
 def _latest_created(model: type[models.Model]) -> Subquery:
     return Subquery(
@@ -36,7 +43,7 @@ def _latest_created(model: type[models.Model]) -> Subquery:
     )
 
 
-class AgendaItemQuerySet(models.QuerySet):
+class AgendaItemQuerySet(models.QuerySet["AgendaItem"]):
     def with_related_modified(self):
         """Annotate ``related_modified``: when the newest proposal or discussion post was created."""
         from voteit.discussion.models import DiscussionPost
@@ -83,23 +90,23 @@ class AgendaItem(
     name: str = "agenda_item"
     state_machine_name = "voteit.agenda.statemachines.AgendaItemStateMachine"
     sm: AgendaItemStateMachine
-    body: str = RichTextField(blank=True, default="", html_cleaner=relaxed_clean_html)
-    title: str = models.CharField(max_length=100)
-    state: str = models.CharField(
+    body = RichTextField(blank=True, default="", html_cleaner=relaxed_clean_html)
+    title = models.CharField(max_length=100)
+    state = models.CharField(
         default=AgendaItemStateMachine.initial_state.value,
         choices=[(s.value, str(s.name)) for s in AgendaItemStateMachine.states],
         max_length=20,
     )
-    meeting: Meeting = models.ForeignKey(
+    meeting = models.ForeignKey(
         Meeting, on_delete=models.CASCADE, related_name="agenda_items"
     )
-    block_discussion: bool = models.BooleanField(
+    block_discussion = models.BooleanField(
         verbose_name="Block new discussion posts", default=False
     )
-    block_proposals: bool = models.BooleanField(
+    block_proposals = models.BooleanField(
         verbose_name="Block new proposals", default=False
     )
-    order: int = models.PositiveSmallIntegerField(default=0)
+    order = models.PositiveSmallIntegerField(default=0)
 
     @property
     def agenda_item(self) -> AgendaItem:
@@ -166,23 +173,23 @@ class AgendaItem(
     def is_ongoing(self) -> bool:
         return self.state == AgendaItemStateMachine.ongoing.value
 
-    def mark_read(self, user: AbstractUser) -> LastRead:
+    def mark_read(self, user: User) -> LastRead:
         last_read, _ = self.last_read_set.update_or_create(
             user=user, defaults={"timestamp": now()}
         )
         return last_read
 
-    objects = AgendaItemQuerySet.as_manager()
+    objects: AgendaItemQuerySet = AgendaItemQuerySet.as_manager()  # pyright: ignore[reportAssignmentType]
 
     # Annotations
     meeting_id: int
-    proposals: models.QuerySet
-    polls: models.QuerySet
-    discussions: models.QuerySet
-    last_read_set: models.QuerySet
-    text_documents: models.QuerySet
-    text_paragraphs: models.QuerySet
-    speaker_lists: models.QuerySet
+    proposals: models.QuerySet[Proposal]
+    polls: models.QuerySet[Poll]
+    discussions: models.QuerySet[DiscussionPost]
+    last_read_set: models.QuerySet[LastRead]
+    text_documents: models.QuerySet[TextDocument]
+    text_paragraphs: models.QuerySet[TextParagraph]
+    speaker_lists: models.QuerySet[SpeakerList]
 
 
 class LastRead(AgendaItemContext, MeetingContext):
@@ -192,22 +199,22 @@ class LastRead(AgendaItemContext, MeetingContext):
     """
 
     name = "last_read"
-    agenda_item: AgendaItem = models.ForeignKey(
+    agenda_item = models.ForeignKey(
         AgendaItem,
         on_delete=models.CASCADE,
         related_name="last_read_set",
     )
-    meeting: Meeting = models.ForeignKey(
+    meeting = models.ForeignKey(
         Meeting,
         on_delete=models.CASCADE,
         related_name="last_read_set",
     )
-    user: AbstractUser = models.ForeignKey(
+    user: models.ForeignKey[User] = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="last_read_set",
     )
-    timestamp: datetime = models.DateTimeField(auto_now_add=True, editable=False)
+    timestamp = models.DateTimeField(auto_now_add=True, editable=False)
 
     class Meta:
         constraints = (
@@ -223,4 +230,3 @@ class LastRead(AgendaItemContext, MeetingContext):
         super().save(**kwargs)
 
     # Annotations
-    objects: models.Manager

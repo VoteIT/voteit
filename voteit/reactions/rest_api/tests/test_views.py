@@ -26,9 +26,9 @@ class ReactionButtonViewSetTests(APITestCase):
         cls.meeting: Meeting = Meeting.objects.create(
             title="Test meeting", state="ongoing"
         )
-        cls.participant: User = User.objects.create_user("participant")
-        cls.moderator: User = User.objects.create_user("moderator")
-        cls.outsider: User = User.objects.create_user("outsider")
+        cls.participant = User.objects.create_user("participant")
+        cls.moderator = User.objects.create_user("moderator")
+        cls.outsider = User.objects.create_user("outsider")
         cls.meeting.add_roles(cls.participant, ROLE_PARTICIPANT)
         cls.meeting.add_roles(cls.moderator, ROLE_MODERATOR)
 
@@ -225,10 +225,10 @@ class ReactionButtonActionsTests(APITestCase):
         cls.meeting: Meeting = Meeting.objects.create(
             title="Test meeting", state="ongoing"
         )
-        cls.moderator: User = User.objects.create_user("mod_actions")
-        cls.moderator2: User = User.objects.create_user("mod_actions2")
-        cls.participant: User = User.objects.create_user("participant_actions")
-        cls.outsider: User = User.objects.create_user("outsider_actions")
+        cls.moderator = User.objects.create_user("mod_actions")
+        cls.moderator2 = User.objects.create_user("mod_actions2")
+        cls.participant = User.objects.create_user("participant_actions")
+        cls.outsider = User.objects.create_user("outsider_actions")
         cls.meeting.add_roles(cls.moderator, ROLE_MODERATOR)
         cls.meeting.add_roles(cls.moderator2, ROLE_MODERATOR)
         cls.meeting.add_roles(cls.participant, ROLE_PARTICIPANT)

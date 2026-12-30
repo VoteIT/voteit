@@ -30,6 +30,7 @@ from voteit.core.loggers import log_roles_change
 from voteit.core.rest_api import router
 from voteit.core.rest_api.mixins import StateMachineMixin
 from voteit.core.rest_api.mixins import VerboseAutoPermissionViewSetMixin
+from voteit.core.rest_api.request import AuthenticatedRequest
 from voteit.meeting import PERM_CHANGE_DIALECT
 from voteit.meeting.dialects import dialect_registry
 from voteit.meeting.exceptions import DialectError
@@ -58,6 +59,7 @@ class MeetingViewSet(
     StateMachineMixin,
     viewsets.ModelViewSet,
 ):
+    request: AuthenticatedRequest
     model = Meeting
     serializer_class = serializers.MeetingDetailSerializer
     serializer_classes = {

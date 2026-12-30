@@ -32,7 +32,7 @@ NORMAL_CLOSE_CODES = (
 )
 
 
-class ConnectionQuerySet(models.QuerySet):
+class ConnectionQuerySet(models.QuerySet["Connection"]):
     def open(self):
         """Connections that have not reported a close code yet."""
         return self.filter(code__isnull=True)
@@ -88,11 +88,11 @@ class Connection(models.Model):
     decoupled from user deletion.
     """
 
-    user_id: int = models.PositiveBigIntegerField()
-    channel_name: str = models.CharField(max_length=150)
-    connected_at: datetime = models.DateTimeField(default=now, blank=True)
-    last_action: datetime = models.DateTimeField(default=now, blank=True)
-    code: int | None = models.PositiveSmallIntegerField(null=True, blank=True)
+    user_id = models.PositiveBigIntegerField()
+    channel_name = models.CharField(max_length=150)
+    connected_at = models.DateTimeField(default=now, blank=True)
+    last_action = models.DateTimeField(default=now, blank=True)
+    code = models.PositiveSmallIntegerField(null=True, blank=True)
 
     class Meta:
         ordering = ("-last_action",)
@@ -111,7 +111,7 @@ class Connection(models.Model):
             ),
         ]
 
-    objects = ConnectionQuerySet.as_manager()
+    objects: ConnectionQuerySet = ConnectionQuerySet.as_manager()  # pyright: ignore[reportAssignmentType]
 
     def __str__(self):
         state = "open" if self.code is None else f"closed ({self.code})"

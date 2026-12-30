@@ -6,7 +6,7 @@ router = routers.DefaultRouter()
 router.include_format_suffixes = False
 
 
-def register(prefix: str, basename: str = None):
+def register(prefix: str, basename: str | None = None):
     """
     Decorator to register a ViewSet in project default router.
     """

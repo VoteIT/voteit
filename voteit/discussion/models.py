@@ -13,7 +13,7 @@ from voteit.reactions.mixins import Reactable
 from voteit.stats.registry import history_log
 
 if TYPE_CHECKING:
-    from django.contrib.auth.models import AbstractUser
+    from voteit.core.models import User
 
     from voteit.meeting.models import Meeting
     from voteit.meeting.models import MeetingGroup
@@ -47,7 +47,7 @@ class DiscussionPost(
     """
 
     name = "discussion_post"
-    author: AbstractUser = models.ForeignKey(
+    author: models.ForeignKey[User | None] = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.RESTRICT,
         null=True,
@@ -60,14 +60,14 @@ class DiscussionPost(
         null=True,
         related_name="discussions",
     )
-    meeting_group: MeetingGroup = models.ForeignKey(
+    meeting_group: models.ForeignKey[MeetingGroup | None] = models.ForeignKey(
         "meeting.MeetingGroup",
         on_delete=models.RESTRICT,
         null=True,
         blank=True,
         related_name="discussions",
     )
-    as_group: bool = models.BooleanField(
+    as_group = models.BooleanField(
         verbose_name="Posted as group rather than author", default=False
     )
 
@@ -83,7 +83,6 @@ class DiscussionPost(
         super().save(**kwargs)
 
     # Annotations
-    objects: models.Manager
     meeting_group_id: None | int
     agenda_item_id: None | int
     author_id: None | int

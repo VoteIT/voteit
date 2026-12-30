@@ -17,10 +17,10 @@ class ProposalTestCase(APITestCase):
         self.agenda_item: AgendaItem = AgendaItem.objects.create(
             title="Agenda item", meeting=self.meeting, state="ongoing"
         )
-        self.participant: User = User.objects.create_user("participant")
-        self.moderator: User = User.objects.create_user("moderator")
-        self.proposer: User = User.objects.create_user("proposer")
-        self.outsider: User = User.objects.create_user("outsider")
+        self.participant = User.objects.create_user("participant")
+        self.moderator = User.objects.create_user("moderator")
+        self.proposer = User.objects.create_user("proposer")
+        self.outsider = User.objects.create_user("outsider")
         self.meeting.add_roles(self.participant, ROLE_PARTICIPANT)
         self.meeting.add_roles(self.moderator, ROLE_MODERATOR)
         self.meeting.add_roles(self.proposer, ROLE_PROPOSER)

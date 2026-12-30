@@ -12,7 +12,7 @@ from voteit.meeting.models import Meeting
 if TYPE_CHECKING:
     from voteit.core.models import User as UserType
 
-User: UserType = get_user_model()
+User = get_user_model()
 
 
 class NoteViewSetTests(APITestCase):

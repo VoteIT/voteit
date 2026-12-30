@@ -22,7 +22,9 @@ if TYPE_CHECKING:
 T = TypeVar("T")
 
 
-class InviteAdapterRegistry(Registry[AnnotationDataAdapter, InviteUserDataAdapter]):
+class InviteAdapterRegistry(
+    Registry[type[AnnotationDataAdapter | InviteUserDataAdapter]]
+):
     def get_user_data_idx(self, columns: list[str]):
         colidx = []
         for i, colname in enumerate(columns):
@@ -142,14 +144,16 @@ class InviteAdapterRegistry(Registry[AnnotationDataAdapter, InviteUserDataAdapte
                     _("Duplicate columns. Found several %(column)s") % {"column": k}
                 )
 
-    def preflight(self, columns: list[str], rows: list[list[str]]) -> None:
+    def preflight(self, columns: list[str], rows: list[list[str | int | None]]) -> None:
         """
         Execute preflight for all relevant columns. It only needs to run once.
         """
         for k in set(columns):
             self[k].preflight(columns, rows)
 
-    def check_intersections(self, columns: list[str], rows: list[list[str]]) -> None:
+    def check_intersections(
+        self, columns: list[str], rows: list[list[str | int | None]]
+    ) -> None:
         """
         Make sure no intersections exist within the data.
         """
@@ -179,7 +183,7 @@ class InviteAdapterRegistry(Registry[AnnotationDataAdapter, InviteUserDataAdapte
     def check_conflicting_roles(
         self,
         columns: list[str],
-        rows: list[list[str]],
+        rows: list[list[str | int | None]],
         roles_per_row: list[list[str]],
     ) -> None:
         """
@@ -228,7 +232,7 @@ class InviteAdapterRegistry(Registry[AnnotationDataAdapter, InviteUserDataAdapte
                 )
 
     def check_conflicting_annotations(
-        self, columns: list[str], rows: list[list[str]]
+        self, columns: list[str], rows: list[list[str | int | None]]
     ) -> None:
         """
         Let every annotation adapter reject rows that would silently overwrite
@@ -267,7 +271,7 @@ class InviteAdapterRegistry(Registry[AnnotationDataAdapter, InviteUserDataAdapte
             adapter.check_conflicting_rows(columns=columns, rows=rows, registry=self)
 
     def build_ud_query_seq(
-        self, columns: list[str], rows: list[list[str]]
+        self, columns: list[str], rows: list[list[str | int | None]]
     ) -> Generator[dict[str, str]]:
         """
         >>> from voteit.invites.app.invites.email import InviteEmail
@@ -335,7 +339,11 @@ class InviteAdapterRegistry(Registry[AnnotationDataAdapter, InviteUserDataAdapte
         return result
 
     def run_validators(
-        self, columns: list[str], rows: list[list[str]], *, meeting: Meeting
+        self,
+        columns: list[str],
+        rows: list[list[str | int | None]],
+        *,
+        meeting: Meeting,
     ):
         for adapter in self.get_annotations(columns):
             adapter.validate(columns=columns, rows=rows, meeting=meeting)
@@ -345,7 +353,7 @@ class InviteAdapterRegistry(Registry[AnnotationDataAdapter, InviteUserDataAdapte
         self,
         *,
         columns: list[str],
-        rows: list[list[str]],
+        rows: list[list[str | int | None]],
         invites_qs: models.QuerySet[MeetingInvite],
         meeting: Meeting,
     ) -> Generator[AnnotationResultSchema, None]:

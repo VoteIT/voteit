@@ -1,8 +1,6 @@
 from __future__ import annotations
 
 import uuid
-from datetime import date
-from datetime import datetime
 from typing import TYPE_CHECKING
 
 from auditlog.registry import auditlog
@@ -30,7 +28,7 @@ from voteit.organisation.roles import ROLE_ORG_MANAGER
 from voteit.organisation.schemas import validate_colors
 
 if TYPE_CHECKING:
-    from django.contrib.auth.models import AbstractUser
+    from voteit.core.models import User
     from voteit.components.models import OrganisationComponent
     from voteit.meeting.models import Meeting
 
@@ -58,13 +56,13 @@ class OrganisationRoles(OrganisationContext, Roles):
         ROLE_MEETING_CREATOR: ROLE_MEETING_CREATOR,
     }
 
-    user: AbstractUser = models.ForeignKey(
+    user: models.ForeignKey[User] = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="organisation_roles",
     )
-    assigned: str = RolesField(role_choices=valid_roles.values(), max_length=30)
-    context: Organisation = models.ForeignKey(
+    assigned = RolesField(role_choices=valid_roles.values(), max_length=30)
+    context: models.ForeignKey[Organisation] = models.ForeignKey(
         "Organisation", on_delete=models.CASCADE, related_name="roles"
     )
 
@@ -81,6 +79,10 @@ class OrganisationRoles(OrganisationContext, Roles):
         For auditlog
         """
         return {"o": self.context_id}
+
+    # Annotations
+    user_id: int
+    context_id: int
 
 
 @auditlog.register(
@@ -109,45 +111,45 @@ class Organisation(BaseContent, RoleContextMixin, OrganisationContext):
 
     name = "organisation"
     roles_cls = OrganisationRoles
-    title: str = models.CharField(
+    title = models.CharField(
         verbose_name="Title of the organisation itself", max_length=100
     )
-    page_title: str = models.CharField(
+    page_title = models.CharField(
         verbose_name="Intro page title",
         max_length=150,
         default="",
         blank=True,
     )
-    body: str = RichTextField(blank=True, default="", html_cleaner=relaxed_clean_html)
-    host: str = models.CharField(
+    body = RichTextField(blank=True, default="", html_cleaner=relaxed_clean_html)
+    host = models.CharField(
         verbose_name="Host name part, excluding ports. For instance: 'meeting.voteit.se'",
         max_length=60,
         blank=True,
         null=True,
         unique=True,
     )
-    active: bool = models.BooleanField(
+    active = models.BooleanField(
         verbose_name="Is this organisation active? Disables login if not.",
         default=True,
     )
-    help_info: str = RichTextField(
+    help_info = RichTextField(
         verbose_name="Where to get help for users",
         blank=True,
         default="",
         html_cleaner=relaxed_clean_html,
     )
-    colors: dict = models.JSONField(
+    colors: models.JSONField[dict, dict] = models.JSONField(
         default=dict,
         blank=True,
         validators=[validate_colors],
     )
-    logo: str | None = models.FileField(
+    logo = models.FileField(
         upload_to=organisation_logo_upload_to,
         validators=[SVGValidator()],
         blank=True,
         null=True,
     )
-    default_language: str = models.CharField(
+    default_language = models.CharField(
         verbose_name="Language for emails when the recipient's own isn't known",
         help_text="Blank means the site default.",
         max_length=10,
@@ -155,12 +157,12 @@ class Organisation(BaseContent, RoleContextMixin, OrganisationContext):
         default="",
         validators=[validate_language],
     )
-    vote_retention_days: int = models.PositiveIntegerField(
+    vote_retention_days = models.PositiveIntegerField(
         verbose_name="Days after a meeting closed before votes may be cleared",
         default=90,
         validators=[MinValueValidator(1)],
     )
-    auto_clear_votes: bool = models.BooleanField(
+    auto_clear_votes = models.BooleanField(
         verbose_name="Clear votes automatically when the retention period is over",
         default=False,
     )
@@ -198,9 +200,8 @@ class Organisation(BaseContent, RoleContextMixin, OrganisationContext):
         return self.providers.get(provider_id=provider_id)
 
     # Type annotations
-    objects: models.Manager
-    tos: models.QuerySet
-    users: models.QuerySet
+    tos: models.QuerySet[TermsOfService]
+    users: models.QuerySet[User]
     meetings: models.QuerySet[Meeting]
     components: models.QuerySet[OrganisationComponent]
     roles: models.QuerySet[OrganisationRoles]
@@ -221,24 +222,24 @@ class OAuth2Provider(OrganisationContext):
     """
 
     name = "oauth2_provider"
-    organisation: Organisation | None = models.ForeignKey(
+    organisation: models.ForeignKey[Organisation | None] = models.ForeignKey(
         "organisation.Organisation",
         on_delete=models.CASCADE,
         related_name="providers",
     )
-    provider_id: str = models.CharField(
+    provider_id = models.CharField(
         verbose_name="Backend name",
         max_length=30,
         default=IDPROXY_PROVIDER,
     )
-    scope: str = models.CharField(
+    scope = models.CharField(
         verbose_name="OAuth scopes",
         help_text="Space separated. Must exist on provider.",
         max_length=300,
     )
-    client_id: str = models.CharField(max_length=100)
-    client_secret: str = models.CharField(max_length=200)
-    oidc_endpoint: str = models.URLField(
+    client_id = models.CharField(max_length=100)
+    client_secret = models.CharField(max_length=200)
+    oidc_endpoint = models.URLField(
         verbose_name="OIDC issuer",
         help_text=(
             "OpenID Connect issuer base URL, without "
@@ -249,12 +250,12 @@ class OAuth2Provider(OrganisationContext):
         blank=True,
         default="",
     )
-    primary: bool = models.BooleanField(
+    primary = models.BooleanField(
         verbose_name="Primary login",
         help_text="Listed before the others.",
         default=False,
     )
-    hidden: bool = models.BooleanField(
+    hidden = models.BooleanField(
         verbose_name="Hidden",
         help_text="Not offered as a login option, but still usable.",
         default=False,
@@ -318,7 +319,6 @@ class OAuth2Provider(OrganisationContext):
         return f"OAuth2Provider {self.title}"
 
     # Type annotations
-    objects: models.Manager
 
 
 @auditlog.register(
@@ -327,23 +327,23 @@ class OAuth2Provider(OrganisationContext):
     ],
 )
 class GlobalTermsOfService(models.Model):
-    body: str = RichTextField(
+    body = RichTextField(
         blank=True,
         default="",
         html_cleaner=relaxed_clean_html,
     )
-    version: datetime = models.DateTimeField(
+    version = models.DateTimeField(
         verbose_name="Version",
         default=now,
         unique=True,
     )
-    required_from: date | None = models.DateField(
+    required_from = models.DateField(
         verbose_name="Required from",
         null=True,
         blank=True,
         default=None,
     )
-    notes: str = RichTextField(
+    notes = RichTextField(
         verbose_name="Why has this changed?",
         html_cleaner=relaxed_clean_html,
         default="",
@@ -371,18 +371,18 @@ class TermsOfService(OrganisationContext):
     A terms-of-service document that users must confirm.
     """
 
-    body: str = RichTextField(
+    body = RichTextField(
         blank=True,
         default="",
         html_cleaner=relaxed_clean_html,
     )
-    organisation: Organisation = models.ForeignKey(
+    organisation = models.ForeignKey(
         Organisation,
         on_delete=models.CASCADE,
         verbose_name="Organisation",
         related_name="tos",
     )
-    version: datetime = models.DateTimeField(
+    version = models.DateTimeField(
         default=now,
     )
 
@@ -400,16 +400,18 @@ class TermsOfService(OrganisationContext):
         return f"ToS {self.version:%Y-%m-%d %H:%M} ({self.organisation_id})"
 
     # Type annotations
-    objects: models.Manager
+
+    # Annotations
+    organisation_id: int
 
 
 class UserAccept(models.Model):
-    user: AbstractUser = models.OneToOneField(
+    user: models.OneToOneField[User] = models.OneToOneField(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="tos_accepts",
     )
-    accepted: datetime = models.DateTimeField(editable=False, default=now)
+    accepted = models.DateTimeField(editable=False, default=now)
 
     class Meta:
         ordering = ["-accepted"]
@@ -424,9 +426,6 @@ class UserAccept(models.Model):
         return f"Accept for {self.user} at {self.accepted:%Y-%m-%d %H:%M}"
 
     __repr__ = __str__
-
-    # Type annotations
-    objects: models.Manager
 
 
 def _social_auth_additional_data(self) -> dict:

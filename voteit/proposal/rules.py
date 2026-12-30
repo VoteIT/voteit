@@ -20,16 +20,16 @@ from voteit.proposal.models import TextDocument
 from voteit.proposal.statemachines import ProposalStateMachine
 
 if TYPE_CHECKING:
-    from django.contrib.auth.models import AbstractUser
+    from voteit.core.models import User
 
 
 @predicate
-def is_not_used_in_poll(user: AbstractUser, proposal: Proposal):
+def is_not_used_in_poll(user: User, proposal: Proposal):
     return isinstance(proposal, Proposal) and proposal.polls.count() == 0
 
 
 @predicate
-def is_published(user: AbstractUser, proposal: Proposal):
+def is_published(user: User, proposal: Proposal):
     return (
         isinstance(proposal, Proposal)
         and proposal.state == ProposalStateMachine.published.value
@@ -37,7 +37,7 @@ def is_published(user: AbstractUser, proposal: Proposal):
 
 
 @predicate
-def has_no_proposals(user: AbstractUser, text_document: TextDocument):
+def has_no_proposals(user: User, text_document: TextDocument):
     return (
         isinstance(text_document, TextDocument)
         and not text_document.text_paragraphs.all()

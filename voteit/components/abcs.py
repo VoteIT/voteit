@@ -3,6 +3,7 @@ from __future__ import annotations
 from abc import ABC
 from abc import abstractmethod
 from contextlib import suppress
+from typing import TYPE_CHECKING
 
 from django.core.serializers.json import DjangoJSONEncoder
 from django.db import models
@@ -15,13 +16,14 @@ from voteit.core.abcs import ABCModel
 from voteit.core.component import Registry
 
 
-# if TYPE_CHECKING:
+if TYPE_CHECKING:
+    from django_stubs_ext import StrOrPromise
 
 
 class Component(RulesModelMixin, ABCModel):
-    enabled: bool = models.BooleanField(default=False)
-    component_name: str = models.CharField(max_length=30)
-    settings_data: dict | None = models.JSONField(
+    enabled = models.BooleanField(default=False)
+    component_name = models.CharField(max_length=30)
+    settings_data: models.JSONField[dict | None, dict | None] = models.JSONField(
         verbose_name="JSON-serialized settings",
         null=True,
         blank=True,
@@ -32,7 +34,7 @@ class Component(RulesModelMixin, ABCModel):
         abstract = True
 
     @abstractmethod
-    def get_registry(self) -> Registry[str, ComponentAdapter]:
+    def get_registry(self) -> Registry[type[ComponentAdapter]]:
         """
         Return adapter registry for this component type
         """
@@ -107,9 +109,6 @@ class Component(RulesModelMixin, ABCModel):
     def disable(self):
         self.enabled = False
 
-    # Type annotations - relations
-    objects: models.Manager
-
     def __repr__(self):
         return f"<{self.__class__.__name__}: {self.component_name}>"
 
@@ -135,19 +134,24 @@ class ComponentAdapter(ABC):
     disable_on_close: bool = False
     enable_on_start_when_required: bool = False
 
-    @property
-    @abstractmethod
-    def name(self) -> str:
-        """
-        Unique name of component
-        """
+    if TYPE_CHECKING:
+        name: str
+        title: StrOrPromise
+    else:
 
-    @property
-    @abstractmethod
-    def title(self) -> str:
-        """
-        Human-readable title
-        """
+        @property
+        @abstractmethod
+        def name(self) -> str:
+            """
+            Unique name of component
+            """
+
+        @property
+        @abstractmethod
+        def title(self) -> str:
+            """
+            Human-readable title
+            """
 
     def __init__(self, component: Component):
         self.component = component

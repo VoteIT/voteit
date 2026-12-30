@@ -11,6 +11,7 @@ from __future__ import annotations
 import sys
 from collections import defaultdict
 from typing import TYPE_CHECKING
+from typing import TypeVar
 
 from django.core.exceptions import ImproperlyConfigured
 
@@ -23,6 +24,9 @@ if TYPE_CHECKING:
 
     from voteit.messaging.channels import ContextChannel
 
+MessageT = TypeVar("MessageT", bound="BaseMessage")
+ChannelT = TypeVar("ChannelT", bound="ContextChannel")
+
 # action -> message class, including generated .batch siblings
 _outgoing: dict[str, type[BaseMessage]] = {}
 # source message class -> its generated batch class
@@ -31,7 +35,7 @@ _batch_for: dict[type[BaseMessage], type[BaseMessage]] = {}
 context_channel_registry: dict[str, type[ContextChannel]] = {}
 
 
-class CollectorRegistry(Registry[AppStateCollector]):
+class CollectorRegistry(Registry[type[AppStateCollector]]):
     """Collectors by name.
 
     Unlike the other registries in the project this one refuses to overwrite:
@@ -87,7 +91,7 @@ def action_of(message_cls: type[BaseMessage]) -> str:
     return message_cls.model_fields["action"].default
 
 
-def register_outgoing(message_cls: type[BaseMessage]) -> type[BaseMessage]:
+def register_outgoing(message_cls: type[MessageT]) -> type[MessageT]:
     """Register an outgoing message type and generate its batch sibling."""
     action = action_of(message_cls)
     existing = _outgoing.get(action)
@@ -108,7 +112,7 @@ def register_outgoing(message_cls: type[BaseMessage]) -> type[BaseMessage]:
     return message_cls
 
 
-def register_channel(channel_cls: type[ContextChannel]) -> type[ContextChannel]:
+def register_channel(channel_cls: type[ChannelT]) -> type[ChannelT]:
     existing = context_channel_registry.get(channel_cls.name)
     if existing is not None and existing is not channel_cls:
         raise ImproperlyConfigured(

@@ -1,6 +1,6 @@
 from contextlib import contextmanager
 from contextvars import ContextVar
-from typing import List, TYPE_CHECKING
+from typing import List
 
 from django.utils.translation import gettext_lazy as _
 
@@ -12,9 +12,6 @@ from voteit.core.validators import ensure_unique
 from voteit.invites.utils import get_invite_adapter_registry
 from voteit.messaging.base import AddedOrUpdatedSchema
 from typing_extensions import Annotated
-
-if TYPE_CHECKING:
-    pass
 
 
 class _SchemaContextSettings(BaseModel):
@@ -207,7 +204,7 @@ class RowColInvitesBaseSchema(BaseModel):
     @field_validator("rows")
     @classmethod
     def check_important_data_outside_read_columns(
-        cls, v: list[list[str]], info: ValidationInfo
+        cls, v: list[list[str | int | None]], info: ValidationInfo
     ):
         col_len = len(info.data["columns"])
         bad_rows = []
@@ -246,14 +243,18 @@ class RowColInvitesBaseSchema(BaseModel):
 
     @field_validator("rows")
     @classmethod
-    def check_user_data_intersections(cls, v: list[list[str]], info: ValidationInfo):
+    def check_user_data_intersections(
+        cls, v: list[list[str | int | None]], info: ValidationInfo
+    ):
         reg = get_invite_adapter_registry()
         reg.check_intersections(info.data["columns"], v)
         return v
 
     @field_validator("rows")
     @classmethod
-    def check_conflicting_annotations(cls, v: list[list[str]], info: ValidationInfo):
+    def check_conflicting_annotations(
+        cls, v: list[list[str | int | None]], info: ValidationInfo
+    ):
         """
         Rows that collapse into one annotation record must agree about it,
         otherwise a later row would silently overwrite an earlier one.

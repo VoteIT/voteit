@@ -1,3 +1,4 @@
+from collections.abc import Iterable
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import IntegrityError
@@ -285,7 +286,7 @@ class GroupRoleTests(TestCase):
             meeting=cls.meeting, roles=[ROLE_DISCUSSER], title="Debater"
         )
 
-    def assertRoles(self, expected: set[str] | list[str], value: set):
+    def assertRoles(self, expected: Iterable[str], value: set | None):
         self.assertEqual({ROLE_PARTICIPANT} | set(expected), value)
 
     def test_assign_role_via_create(self):

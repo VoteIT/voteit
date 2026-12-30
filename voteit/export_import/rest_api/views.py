@@ -56,7 +56,9 @@ class MeetingDataViewSet(VerboseAutoPermissionViewSetMixin, viewsets.GenericView
             data=[{"pk": o.pk, "title": o.title} for o in self.get_queryset()]
         )
 
-    def _preview_response(self, importer: Importer, signature_valid: bool = None):
+    def _preview_response(
+        self, importer: Importer, signature_valid: bool | None = None
+    ):
         data = importer.data.dict(exclude_unset=True, exclude={"sign"})
         if signature_valid is not None:
             data["signature_valid"] = signature_valid

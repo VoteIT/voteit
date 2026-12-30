@@ -41,14 +41,12 @@ class SpeakerListsViewTests(APITestCase):
             method_name="simple", room=cls.room
         )
         cls.slist = cls.system.speaker_lists.create()
-        cls.list_moderator: User = cls.meeting.participants.create_user(
-            "list_moderator"
-        )
-        cls.participant: User = User.objects.get(username="participant")
-        cls.moderator: User = User.objects.get(username="moderator")
-        cls.speaker_user: User = cls.org.users.create(username="speaker_user")
+        cls.list_moderator = cls.meeting.participants.create_user("list_moderator")
+        cls.participant = User.objects.get(username="participant")
+        cls.moderator = User.objects.get(username="moderator")
+        cls.speaker_user = cls.org.users.create(username="speaker_user")
         cls.system.add_roles(cls.speaker_user, ROLE_SPEAKER)
-        cls.outsider: User = User.objects.create_user("outsider")
+        cls.outsider = User.objects.create_user("outsider")
         cls.meeting.add_roles(cls.participant, ROLE_PARTICIPANT)
         cls.meeting.add_roles(cls.moderator, ROLE_MODERATOR)
         cls.system.add_roles(cls.list_moderator, ROLE_LIST_MODERATOR)
@@ -331,12 +329,10 @@ class SpeakerListSystemViewTests(APITestCase):
             room=cls.room,
         )
         cls.slist = cls.system.speaker_lists.create()
-        cls.participant: User = cls.meeting.participants.get(username="participant")
-        cls.moderator: User = cls.meeting.participants.get(username="moderator")
-        cls.outsider: User = User.objects.create_user("outsider")
-        cls.list_moderator: User = cls.meeting.participants.create_user(
-            "list_moderator"
-        )
+        cls.participant = cls.meeting.participants.get(username="participant")
+        cls.moderator = cls.meeting.participants.get(username="moderator")
+        cls.outsider = User.objects.create_user("outsider")
+        cls.list_moderator = cls.meeting.participants.create_user("list_moderator")
         cls.meeting.add_roles(cls.moderator, ROLE_MODERATOR)
         cls.system.add_roles(cls.list_moderator, ROLE_LIST_MODERATOR)
         # And the bad parts
@@ -590,14 +586,12 @@ class HistoricSpeakerViewTests(APITestCase):
             method_name="simple", room=cls.room
         )
         cls.slist: SpeakerList = cls.system.speaker_lists.create(agenda_item=cls.ai)
-        cls.user_one: User = cls.slist.speakers.create(username="one")
-        cls.user_two_nospeaker: User = cls.slist.speakers.create(username="two")
-        cls.moderator: User = cls.meeting.participants.create(username="moderator")
-        cls.list_moderator: User = cls.meeting.participants.create(
-            username="list_moderator"
-        )
-        cls.participant: User = cls.meeting.participants.create(username="participant")
-        cls.outsider: User = User.objects.create(username="outsider")
+        cls.user_one = cls.slist.speakers.create(username="one")
+        cls.user_two_nospeaker = cls.slist.speakers.create(username="two")
+        cls.moderator = cls.meeting.participants.create(username="moderator")
+        cls.list_moderator = cls.meeting.participants.create(username="list_moderator")
+        cls.participant = cls.meeting.participants.create(username="participant")
+        cls.outsider = User.objects.create(username="outsider")
         cls.system.add_roles(cls.user_one, ROLE_SPEAKER)
         cls.system.add_roles(cls.list_moderator, ROLE_LIST_MODERATOR)
         cls.meeting.add_roles(cls.user_one, ROLE_PARTICIPANT)
@@ -728,11 +722,11 @@ class SpeakerViewSetTests(APITestCase):
         cls.system: SpeakerListSystem = cls.meeting.speaker_systems.create(
             method_name="simple", room=cls.room
         )
-        cls.list_moderator: User = User.objects.create_user("list_moderator")
-        cls.participant: User = User.objects.get(username="participant")
-        cls.speaker_user: User = cls.org.users.create(username="speaker_user")
-        cls.moderator: User = User.objects.get(username="moderator")
-        cls.outsider: User = User.objects.create(username="outsider")
+        cls.list_moderator = User.objects.create_user("list_moderator")
+        cls.participant = User.objects.get(username="participant")
+        cls.speaker_user = cls.org.users.create(username="speaker_user")
+        cls.moderator = User.objects.get(username="moderator")
+        cls.outsider = User.objects.create(username="outsider")
         cls.system.add_roles(cls.list_moderator, ROLE_LIST_MODERATOR)
         cls.system.add_roles(cls.speaker_user, ROLE_SPEAKER)
         cls.slist: SpeakerList = cls.system.speaker_lists.create()

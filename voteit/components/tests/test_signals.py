@@ -22,7 +22,7 @@ class ParticipantsAppStateTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         cls.meeting: Meeting = Meeting.objects.create()
-        cls.user: User = cls.meeting.participants.create(username="user")
+        cls.user = cls.meeting.participants.create(username="user")
         cls.meeting.add_roles(cls.user, ROLE_MODERATOR)
         cls.flash = cls.meeting.components.create(
             component_name=FlashMessage.name,

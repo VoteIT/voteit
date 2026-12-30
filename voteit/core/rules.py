@@ -9,7 +9,7 @@ from voteit.core.decorators import predicate
 from voteit.meeting.statemachines import MeetingStateMachine
 
 if TYPE_CHECKING:
-    from django.contrib.auth.models import AbstractUser
+    from voteit.core.models import User
     from voteit.agenda.models import AgendaItem
     from voteit.meeting.models import MeetingGroup
     from voteit.meeting.models import Meeting
@@ -20,7 +20,7 @@ _MARKER = object()
 
 
 @predicate
-def is_author(user: AbstractUser, instance: Model) -> bool:
+def is_author(user: User, instance: Model) -> bool:
     """
     Check against any generic object with the author attribute.
     """
@@ -28,7 +28,7 @@ def is_author(user: AbstractUser, instance: Model) -> bool:
 
 
 @predicate
-def is_author_or_group_author_member(user: AbstractUser, instance: Model) -> bool:
+def is_author_or_group_author_member(user: User, instance: Model) -> bool | None:
     """
     Generic check against object with author and meeting_group attribute.
     If user isn't an author, it needs to be within the meeting group that's the author.
@@ -40,7 +40,7 @@ def is_author_or_group_author_member(user: AbstractUser, instance: Model) -> boo
 
 
 @predicate
-def is_user(user: AbstractUser, instance: Model) -> bool:
+def is_user(user: User, instance: Model) -> bool:
     """
     Check against any generic object with the user attribute.
     """
@@ -53,7 +53,7 @@ _ARCHIVED_STATES = (
 
 
 @predicate
-def is_not_archived(user: AbstractUser, instance: Meeting | AgendaItem) -> bool:
+def is_not_archived(user: User, instance: Meeting | AgendaItem) -> bool:
     """
     Generic check for archived state.
     Keep this as a negated state since check for is not None will return a false positive otherwise!
@@ -68,7 +68,7 @@ _FINISHED_STATES = (
 
 
 @predicate
-def is_not_finished(user: AbstractUser, instance: Meeting | AgendaItem) -> bool:
+def is_not_finished(user: User, instance: Meeting | AgendaItem) -> bool:
     """
     The meeting/agenda item is not closed, archived etc.
     Agenda items may be private too
@@ -78,7 +78,7 @@ def is_not_finished(user: AbstractUser, instance: Meeting | AgendaItem) -> bool:
 
 
 @predicate
-def is_not_private(user: AbstractUser, instance: AgendaItem | Poll) -> bool:
+def is_not_private(user: User, instance: AgendaItem | Poll) -> bool:
     """
     Checked against any object that has a state.
     """

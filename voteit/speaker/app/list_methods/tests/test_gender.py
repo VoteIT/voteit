@@ -1,3 +1,7 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.utils.timezone import now
@@ -11,10 +15,22 @@ from voteit.speaker.app.list_methods.simple import Simple
 from voteit.speaker.models import SpeakerList
 from voteit.speaker.models import SpeakerListSystem
 
+if TYPE_CHECKING:
+    from voteit.core.models import User as UserType
+
 User = get_user_model()
 
 
 class GenderAndPriorityTests(TestCase):
+    # Set in setUpTestData with setattr
+    user_one: UserType
+    user_two: UserType
+    user_three: UserType
+    user_four: UserType
+    user_five: UserType
+    user_six: UserType
+    user_seven: UserType
+
     @classmethod
     def setUpTestData(cls):
         cls.meeting: Meeting = Meeting.objects.create()

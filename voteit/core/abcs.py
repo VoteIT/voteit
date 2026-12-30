@@ -3,6 +3,7 @@ from __future__ import annotations
 from abc import ABCMeta
 from abc import abstractmethod
 from typing import TYPE_CHECKING
+from typing import cast
 
 from django.core.exceptions import ObjectDoesNotExist
 from django.db import models
@@ -44,9 +45,6 @@ class ABCModel(models.Model, metaclass=_AbstractModelMeta):
 
 
 class AuditLogMixin:
-    agenda_item: AgendaItem | None
-    meeting: Meeting | None
-
     def get_additional_data(self):
         """
         Annotate logentry with the organisation (o), meeting (m) and agenda item (ai).
@@ -79,20 +77,32 @@ def _get_related(instance, attr: str):
         return None
 
 
+# The context classes below show type checkers an unannotated foreign key instead of
+# the abstract property. A property, or an annotation, would be the declared type in
+# every subclass too, and conflict with the foreign keys there.
+
+
 class AgendaItemContext(AuditLogMixin, ABCModel):
     """
     Subclassed by things that have a relation to an agenda item. Even the agenda item itself.
     """
 
-    @property
-    @abstractmethod
-    def agenda_item(self) -> AgendaItem | None:
-        """
-        Return the AgendaItem object. Probably a foreign key relation.
-        """
+    if TYPE_CHECKING:
+        agenda_item = cast("models.ForeignKey[AgendaItem | None]", None)
+    else:
+
+        @property
+        @abstractmethod
+        def agenda_item(self) -> AgendaItem | None:
+            """
+            Return the AgendaItem object. Probably a foreign key relation.
+            """
 
     class Meta:
         abstract = True
+
+    # Annotations
+    agenda_item_id: int | None
 
 
 class MeetingContext(AuditLogMixin, ABCModel):
@@ -100,12 +110,16 @@ class MeetingContext(AuditLogMixin, ABCModel):
     This class may be within the scope of a meeting.
     """
 
-    @property
-    @abstractmethod
-    def meeting(self) -> Meeting | None:
-        """
-        Return the meeting object. It could be a ForeignKey relation or something that gets the meeting
-        """
+    if TYPE_CHECKING:
+        meeting = cast("models.ForeignKey[Meeting | None]", None)
+    else:
+
+        @property
+        @abstractmethod
+        def meeting(self) -> Meeting | None:
+            """
+            Return the meeting object. It could be a ForeignKey relation or something that gets the meeting
+            """
 
     class Meta:
         abstract = True
@@ -116,12 +130,16 @@ class OrganisationContext(AuditLogMixin, ABCModel):
     This class may be within the scope of an organisation.
     """
 
-    @property
-    @abstractmethod
-    def organisation(self) -> Organisation | None:
-        """
-        Return the organisation object. It could be a ForeignKey relation or a property
-        """
+    if TYPE_CHECKING:
+        organisation = cast("models.ForeignKey[Organisation | None]", None)
+    else:
+
+        @property
+        @abstractmethod
+        def organisation(self) -> Organisation | None:
+            """
+            Return the organisation object. It could be a ForeignKey relation or a property
+            """
 
     class Meta:
         abstract = True

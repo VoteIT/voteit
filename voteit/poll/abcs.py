@@ -13,12 +13,14 @@ from voteit.core.decorators import ensure_atomic
 from voteit.poll.exceptions import ElectoralRegisterError
 
 if TYPE_CHECKING:
-    from voteit.poll.models import Poll
-    from voteit.poll.models import ElectoralRegister
-    from voteit.meeting.models import Meeting
-    from voteit.poll.schemas import PollResult
+    from django_stubs_ext import StrOrPromise
+
     from voteit.core.models import User
+    from voteit.meeting.models import Meeting
+    from voteit.poll.models import ElectoralRegister
+    from voteit.poll.models import Poll
     from voteit.poll.models import VoteTransfer
+    from voteit.poll.schemas import PollResult
 
 logger = getLogger(__name__)
 
@@ -48,20 +50,26 @@ class PollMethod(ABC):
     def __init__(self, poll: Poll):
         self.poll = poll
 
-    @property
-    @abstractmethod
-    def name(self) -> str:
-        """The name of this poll method. It's an attribute on the class"""
+    if TYPE_CHECKING:
+        name: str
+        vote_schema: type[BaseModel]
+        result_schema: type[PollResult]
+    else:
 
-    @property
-    @abstractmethod
-    def vote_schema(self) -> type[BaseModel]:
-        """The pydantic schema used to serialize and validate vote data."""
+        @property
+        @abstractmethod
+        def name(self) -> str:
+            """The name of this poll method. It's an attribute on the class"""
 
-    @property
-    @abstractmethod
-    def result_schema(self) -> type[PollResult]:
-        """Pydantic result schema."""
+        @property
+        @abstractmethod
+        def vote_schema(self) -> type[BaseModel]:
+            """The pydantic schema used to serialize and validate vote data."""
+
+        @property
+        @abstractmethod
+        def result_schema(self) -> type[PollResult]:
+            """Pydantic result schema."""
 
     @abstractmethod
     def vote_to_str(self, data: BaseModel) -> str:
@@ -113,7 +121,7 @@ class ElectoralRegisterPolicy(ABC):
     """
 
     logger = logger
-    description: str = ""
+    description: StrOrPromise = ""
     available: bool = True  # Is this manually selectable?
     # Will the method (maybe) result in weighted votes?
     handles_vote_weight: bool = False
@@ -125,7 +133,7 @@ class ElectoralRegisterPolicy(ABC):
     allow_trigger: bool = False
     # Will this method update ER for ongoing polls? It will also have the effect
     # that polls can be started with an empty ER.
-    allow_poll_er_change = bool = False
+    allow_poll_er_change: bool = False
     # Is this compatible with active_check?
     handles_active_check: bool = False
     # Does this method require group votes to be disabled or enabled?
@@ -138,13 +146,18 @@ class ElectoralRegisterPolicy(ABC):
     def __init__(self, meeting: Meeting):
         self.meeting = meeting
 
-    @property
-    @abstractmethod
-    def name(self) -> str: ...
+    if TYPE_CHECKING:
+        name: str
+        title: StrOrPromise
+    else:
 
-    @property
-    @abstractmethod
-    def title(self) -> str: ...
+        @property
+        @abstractmethod
+        def name(self) -> str: ...
+
+        @property
+        @abstractmethod
+        def title(self) -> str: ...
 
     @abstractmethod
     def get_voters(self, **kwargs) -> dict[int, int]:
@@ -240,9 +253,13 @@ class ElectoralRegisterPolicy(ABC):
 class VoteTransferPolicy(ABC):
     meeting: Meeting
 
-    @property
-    @abstractmethod
-    def name(self) -> str: ...
+    if TYPE_CHECKING:
+        name: str
+    else:
+
+        @property
+        @abstractmethod
+        def name(self) -> str: ...
 
     def __init__(self, meeting: Meeting):
         self.meeting = meeting

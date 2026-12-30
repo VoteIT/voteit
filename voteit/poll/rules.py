@@ -1,7 +1,8 @@
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 import rules
-from django.contrib.auth.models import AbstractUser
 
 from voteit.agenda.models import AgendaItem
 
@@ -21,34 +22,35 @@ from voteit.poll.models import Vote
 from voteit.poll.models import VoteTransfer
 from voteit.poll.statemachines import PollStateMachine
 
+if TYPE_CHECKING:
+    from voteit.core.models import User
+
 
 @predicate
-def is_voter(user: AbstractUser, poll: Poll):
+def is_voter(user: User, poll: Poll):
     return poll.electoral_register is not None and poll.electoral_register.has_voter(
         user
     )
 
 
 @predicate
-def is_poll_ongoing(user: AbstractUser, poll: Poll):
+def is_poll_ongoing(user: User, poll: Poll):
     return isinstance(poll, Poll) and poll.is_ongoing
 
 
 @predicate
-def is_poll_in_permissive_state(user: AbstractUser, poll: Poll):
+def is_poll_in_permissive_state(user: User, poll: Poll):
     return isinstance(poll, Poll) and poll.state in PollStateMachine.permissive_states
 
 
 @predicate
-def is_vote_owner(user: AbstractUser, vote: Vote):
+def is_vote_owner(user: User, vote: Vote):
     """The person who added the vote."""
     return isinstance(vote, Vote) and vote.user == user
 
 
 @predicate
-def polls_context_not_archived(
-    user: AbstractUser, instance: Poll | AgendaItem | Meeting
-):
+def polls_context_not_archived(user: User, instance: Poll | AgendaItem | Meeting):
     """
     Neither the meeting nor the agenda item, if any, is archived. Both are checked since
     agenda items keep their state while the meeting is archiving or deleting.
@@ -60,7 +62,7 @@ def polls_context_not_archived(
 
 
 @predicate
-def polls_context_not_closed(user: AbstractUser, instance: Poll | AgendaItem | Meeting):
+def polls_context_not_closed(user: User, instance: Poll | AgendaItem | Meeting):
     """This is a special case where polls without agenda items are checked against meeting instead"""
     if isinstance(instance, Poll):
         if instance.agenda_item is not None:
@@ -86,25 +88,25 @@ rules.add_perm(
 
 
 @predicate
-def vote_is_poll_ongoing(user: AbstractUser, vote: Vote):
+def vote_is_poll_ongoing(user: User, vote: Vote):
     """Delegate to is_poll_ongoing"""
     return isinstance(vote, Vote) and is_poll_ongoing(user, vote.poll)
 
 
 @predicate
-def is_vote_transfer_enabled(user: AbstractUser, context: MeetingContext):
+def is_vote_transfer_enabled(user: User, context: MeetingContext):
     return context.meeting.vote_transfer_policy is not None
 
 
 @predicate
-def is_transfer_source_user(user: AbstractUser, vt: VoteTransfer):
+def is_transfer_source_user(user: User, vt: VoteTransfer):
     if isinstance(vt, VoteTransfer):
         return user.pk == vt.source_id
     raise TypeError(f"{vt} is not a VoteTransfer instance")
 
 
 @predicate
-def is_transfer_target_user(user: AbstractUser, vt: VoteTransfer):
+def is_transfer_target_user(user: User, vt: VoteTransfer):
     if isinstance(vt, VoteTransfer):
         return user.pk == vt.target_id
     raise TypeError(f"{vt} is not a VoteTransfer instance")

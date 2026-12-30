@@ -85,7 +85,7 @@ class ParticipantsAppStateTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         cls.meeting: Meeting = Meeting.objects.create()
-        cls.user: User = cls.meeting.participants.create(username="user")
+        cls.user = cls.meeting.participants.create(username="user")
         cls.meeting.add_roles(cls.user, ROLE_MODERATOR)
         cls.group: MeetingGroup = cls.meeting.groups.create(
             title="Gang", groupid="gang"

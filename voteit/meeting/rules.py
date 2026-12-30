@@ -3,7 +3,6 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import rules
-from django.contrib.auth.models import AbstractUser
 from rules import is_authenticated
 
 from voteit.core import PERM
@@ -26,11 +25,13 @@ from voteit.organisation.rules import is_manager
 from voteit.organisation.rules import is_meeting_creator
 
 if TYPE_CHECKING:
+    from voteit.core.models import User
+
     pass
 
 
 @predicate(role=ROLE_PARTICIPANT)
-def is_participant(user: AbstractUser, context: MeetingContext) -> bool:
+def is_participant(user: User, context: MeetingContext) -> bool:
     """
     Is this a meeting participant? (Any kind of role)
     """
@@ -41,7 +42,7 @@ def is_participant(user: AbstractUser, context: MeetingContext) -> bool:
 
 
 @predicate(role=ROLE_POTENTIAL_VOTER)
-def is_potential_voter(user: AbstractUser, context: MeetingContext) -> bool:
+def is_potential_voter(user: User, context: MeetingContext) -> bool:
     return (
         isinstance(context, MeetingContext)
         and context.meeting is not None
@@ -50,7 +51,7 @@ def is_potential_voter(user: AbstractUser, context: MeetingContext) -> bool:
 
 
 @predicate(role=ROLE_MODERATOR)
-def is_moderator(user: AbstractUser, context: MeetingContext) -> bool:
+def is_moderator(user: User, context: MeetingContext) -> bool:
     """
     Note that this method isn't negatable!
     """
@@ -62,7 +63,7 @@ def is_moderator(user: AbstractUser, context: MeetingContext) -> bool:
 
 
 @predicate(role=ROLE_DISCUSSER)
-def is_discusser(user: AbstractUser, context: MeetingContext) -> bool:
+def is_discusser(user: User, context: MeetingContext) -> bool:
     return (
         isinstance(context, MeetingContext)
         and context.meeting is not None
@@ -71,7 +72,7 @@ def is_discusser(user: AbstractUser, context: MeetingContext) -> bool:
 
 
 @predicate(role=ROLE_PROPOSER)
-def is_proposer(user: AbstractUser, context: MeetingContext) -> bool:
+def is_proposer(user: User, context: MeetingContext) -> bool:
     return (
         isinstance(context, MeetingContext)
         and context.meeting is not None
@@ -80,7 +81,7 @@ def is_proposer(user: AbstractUser, context: MeetingContext) -> bool:
 
 
 @predicate
-def is_public_meeting(user: AbstractUser, context: MeetingContext) -> bool:
+def is_public_meeting(user: User, context: MeetingContext) -> bool:
     """The meeting is visible for everyone."""
     return (
         isinstance(context, MeetingContext)
@@ -90,7 +91,7 @@ def is_public_meeting(user: AbstractUser, context: MeetingContext) -> bool:
 
 
 @predicate
-def meeting_not_archived(user: AbstractUser, context: MeetingContext) -> bool:
+def meeting_not_archived(user: User, context: MeetingContext) -> bool:
     """The related meeting isn't archived or archiving."""
     return (
         isinstance(context, MeetingContext)
@@ -100,7 +101,7 @@ def meeting_not_archived(user: AbstractUser, context: MeetingContext) -> bool:
 
 
 @predicate
-def meeting_not_fully_archived(user: AbstractUser, context: MeetingContext) -> bool:
+def meeting_not_fully_archived(user: User, context: MeetingContext) -> bool:
     """
     Special case for archiving controls. If a meeting is in the state archiving, the process can be aborted.
     This should not be used for something other than the archive-permission.
@@ -113,7 +114,7 @@ def meeting_not_fully_archived(user: AbstractUser, context: MeetingContext) -> b
 
 
 @predicate
-def meeting_upcoming_ongoing(user: AbstractUser, context: MeetingContext) -> bool:
+def meeting_upcoming_ongoing(user: User, context: MeetingContext) -> bool:
     return (
         isinstance(context, MeetingContext)
         and context.meeting is not None
@@ -123,7 +124,7 @@ def meeting_upcoming_ongoing(user: AbstractUser, context: MeetingContext) -> boo
 
 
 @predicate
-def meeting_upcoming(user: AbstractUser, context: MeetingContext) -> bool:
+def meeting_upcoming(user: User, context: MeetingContext) -> bool:
     return (
         isinstance(context, MeetingContext)
         and context.meeting is not None
@@ -132,7 +133,7 @@ def meeting_upcoming(user: AbstractUser, context: MeetingContext) -> bool:
 
 
 @predicate
-def can_view_meeting(user: AbstractUser, context: MeetingContext) -> bool:
+def can_view_meeting(user: User, context: MeetingContext) -> bool:
     """
     Shorthand for the combinations to allow attached meeting to be viewed.
     Import and use this for any underlying things that implement MeetingContext
@@ -143,7 +144,7 @@ def can_view_meeting(user: AbstractUser, context: MeetingContext) -> bool:
 
 
 @predicate
-def visible_in_lists(user: AbstractUser, context: MeetingContext) -> bool:
+def visible_in_lists(user: User, context: MeetingContext) -> bool:
     """
     Allow meeting to be included in basic listings. For instance details like how many proposals, basic intro, title etc.
     No sensitive information of course.

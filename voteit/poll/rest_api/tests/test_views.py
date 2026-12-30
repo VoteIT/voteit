@@ -43,9 +43,9 @@ class PollViewSetTests(APITestCase):
         cls.prop = cls.ai.proposals.create()
         cls.prop2 = cls.ai.proposals.create()
         cls.prop3 = cls.ai.proposals.create()
-        cls.participant: User = User.objects.get(username="participant")
-        cls.moderator: User = User.objects.get(username="moderator")
-        cls.outsider: User = User.objects.create_user("outsider")
+        cls.participant = User.objects.get(username="participant")
+        cls.moderator = User.objects.get(username="moderator")
+        cls.outsider = User.objects.create_user("outsider")
 
     def test_create_very_long_title(self):
         url = reverse("poll-list")
@@ -528,7 +528,7 @@ class ElectoralRegisterViewSetTests(APITestCase):
         cls.meeting: Meeting = Meeting.objects.create(
             title="Test meeting",
         )
-        cls.moderator: User = User.objects.create_user("moderator")
+        cls.moderator = User.objects.create_user("moderator")
         cls.voters = []
         for i in range(5):
             voter = User.objects.create_user(f"voter_{i}")
@@ -577,11 +577,11 @@ class ExportElectoralRegisterViewSetTests(APITestCase):
         cls.meeting: Meeting = Meeting.objects.create(
             title="Test meeting",
         )
-        cls.participant: User = User.objects.create_user(
+        cls.participant = User.objects.create_user(
             "participant", first_name="Jeff", userid="jeffrey", email="jeff@none.com"
         )
-        cls.moderator: User = User.objects.create_user("moderator")
-        cls.outsider: User = User.objects.create_user("outsider")
+        cls.moderator = User.objects.create_user("moderator")
+        cls.outsider = User.objects.create_user("outsider")
         cls.meeting.add_roles(cls.participant, ROLE_PARTICIPANT)
         cls.meeting.add_roles(cls.moderator, ROLE_MODERATOR)
         cls.er: ElectoralRegister = cls.meeting.electoral_registers.create()
@@ -920,9 +920,9 @@ class TriggerCreateERViewTests(APITestCase):
             er_policy_name=AutoBeforePoll.name,
             state="ongoing",
         )
-        cls.moderator: User = User.objects.create_user("trigger_er_moderator")
-        cls.participant: User = User.objects.create_user("trigger_er_participant")
-        cls.voter: User = User.objects.create_user("trigger_er_voter")
+        cls.moderator = User.objects.create_user("trigger_er_moderator")
+        cls.participant = User.objects.create_user("trigger_er_participant")
+        cls.voter = User.objects.create_user("trigger_er_voter")
         cls.meeting.add_roles(cls.moderator, ROLE_MODERATOR, ROLE_POTENTIAL_VOTER)
         cls.meeting.add_roles(cls.participant, ROLE_PARTICIPANT)
         cls.meeting.add_roles(cls.voter, ROLE_PARTICIPANT, ROLE_POTENTIAL_VOTER)
@@ -1001,9 +1001,9 @@ class ManualCreateERViewTests(APITestCase):
             state="ongoing",
             er_policy_name=Manual.name,
         )
-        cls.moderator: User = User.objects.create_user("manual_er_moderator")
-        cls.participant: User = User.objects.create_user("manual_er_participant")
-        cls.voter: User = User.objects.create_user("manual_er_voter")
+        cls.moderator = User.objects.create_user("manual_er_moderator")
+        cls.participant = User.objects.create_user("manual_er_participant")
+        cls.voter = User.objects.create_user("manual_er_voter")
         cls.meeting.add_roles(cls.moderator, ROLE_MODERATOR, ROLE_POTENTIAL_VOTER)
         cls.meeting.add_roles(cls.participant, ROLE_PARTICIPANT)
         cls.meeting.add_roles(cls.voter, ROLE_PARTICIPANT, ROLE_POTENTIAL_VOTER)
@@ -1103,8 +1103,8 @@ class VoteViewSetTests(APITestCase):
         # PollStateMachine's "Skip for unittests" branches) since this class
         # only exercises the vote add/abstain upsert and permission checks.
         cls.er: ElectoralRegister = ElectoralRegister.objects.create()
-        cls.voter: User = User.objects.create(username="voter")
-        cls.outsider: User = User.objects.create(username="outsider")
+        cls.voter = User.objects.create(username="voter")
+        cls.outsider = User.objects.create(username="outsider")
         cls.er.set_voters_from_dict({cls.voter.pk: 1})
         cls.poll: Poll = Poll.objects.create(
             electoral_register=cls.er, method_name="simple"
@@ -1326,7 +1326,7 @@ class VoteViewSetPollMethodValidationTests(APITestCase):
 
     @classmethod
     def setUpTestData(cls):
-        cls.voter: User = User.objects.create(username="voter")
+        cls.voter = User.objects.create(username="voter")
         cls.er: ElectoralRegister = ElectoralRegister.objects.create()
         cls.er.set_voters_from_dict({cls.voter.pk: 1})
 

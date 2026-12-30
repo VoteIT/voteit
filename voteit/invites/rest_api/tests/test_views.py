@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 from http import HTTPStatus
-from typing import TYPE_CHECKING
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
@@ -26,10 +25,7 @@ from voteit.organisation.testing import ALT_DUMMY_PROVIDER
 from voteit.organisation.testing import DUMMY_PROVIDER
 from voteit.organisation.testing import dummy_backend_enabled
 
-if TYPE_CHECKING:
-    from voteit.core.models import User as UserType
-
-User: UserType = get_user_model()
+User = get_user_model()
 
 
 class MeetingInviteViewSetTests(APITestCase):
@@ -39,9 +35,9 @@ class MeetingInviteViewSetTests(APITestCase):
     def setUpTestData(cls):
         cls.organisation: Organisation = Organisation.objects.get(pk=1)
         cls.meeting: Meeting = Meeting.objects.get(pk=1)
-        cls.participant: User = cls.meeting.participants.get(username="participant")
-        cls.moderator: User = cls.meeting.participants.get(username="moderator")
-        cls.outsider: User = User.objects.create_user("outsider")
+        cls.participant = cls.meeting.participants.get(username="participant")
+        cls.moderator = cls.meeting.participants.get(username="moderator")
+        cls.outsider = User.objects.create_user("outsider")
         cls.invite: MeetingInvite = cls.meeting.invites.create(
             user_data={"email": "hello@betahaus.net"},
         )
@@ -141,7 +137,7 @@ class MatchInvitesViewSetTests(APITestCase):
             title="Test meeting",
             state="ongoing",  # organisation=cls.organisation
         )
-        cls.moderator: User = User.objects.create_user(
+        cls.moderator = User.objects.create_user(
             "moderator",  # organisation=cls.organisation
         )
         cls.invite: MeetingInvite = cls.meeting.invites.create(
@@ -235,7 +231,7 @@ class UserMatchedInviteViewSetTests(APITestCase):
         cls.meeting: Meeting = Meeting.objects.create(
             title="Test meeting", state="ongoing", organisation=cls.organisation
         )
-        cls.outsider: User = User.objects.create_user(
+        cls.outsider = User.objects.create_user(
             "outsider", organisation=cls.organisation
         )
         cls.invite_matching: MeetingInvite = cls.meeting.invites.create(
@@ -342,7 +338,7 @@ class UserMatchedUsedInviteTests(APITestCase):
         cls.meeting: Meeting = Meeting.objects.create(
             title="Test meeting", state="ongoing", organisation=cls.organisation
         )
-        cls.user: User = User.objects.create_user(
+        cls.user = User.objects.create_user(
             "second", organisation=cls.organisation, identity_id="abc"
         )
         cls.user.social_auth.create(
@@ -350,7 +346,7 @@ class UserMatchedUsedInviteTests(APITestCase):
             uid="abc",
             extra_data={"user_data": {"email": ["me@example.com"]}},
         )
-        cls.other: User = User.objects.create_user(
+        cls.other = User.objects.create_user(
             "first",
             organisation=cls.organisation,
             first_name="Robin",
@@ -520,8 +516,8 @@ class MeetingInviteViewSetCreateTests(APITestCase):
     def setUpTestData(cls):
         cls.organisation: Organisation = Organisation.objects.get(pk=1)
         cls.meeting: Meeting = Meeting.objects.get(pk=1)
-        cls.participant: User = cls.meeting.participants.get(username="participant")
-        cls.moderator: User = cls.meeting.participants.get(username="moderator")
+        cls.participant = cls.meeting.participants.get(username="participant")
+        cls.moderator = cls.meeting.participants.get(username="moderator")
         cls.group = MeetingGroup.objects.create(
             meeting=cls.meeting, groupid="committee", title="committee"
         )
@@ -1050,7 +1046,7 @@ class MeetingInviteViewSetAnnotationWsTests(APITestCase):
     @classmethod
     def setUpTestData(cls):
         cls.meeting: Meeting = Meeting.objects.get(pk=1)
-        cls.moderator: User = cls.meeting.participants.get(username="moderator")
+        cls.moderator = cls.meeting.participants.get(username="moderator")
         cls.group = MeetingGroup.objects.create(
             meeting=cls.meeting, groupid="board", title="board"
         )
@@ -1104,7 +1100,7 @@ class MeetingInviteViewSetClearAnnotationsTests(APITestCase):
     @classmethod
     def setUpTestData(cls):
         cls.meeting: Meeting = Meeting.objects.get(pk=1)
-        cls.moderator: User = cls.meeting.participants.get(username="moderator")
+        cls.moderator = cls.meeting.participants.get(username="moderator")
         cls.group = MeetingGroup.objects.create(
             meeting=cls.meeting, groupid="board", title="board"
         )

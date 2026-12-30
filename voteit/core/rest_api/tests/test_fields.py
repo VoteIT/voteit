@@ -1,5 +1,4 @@
 from __future__ import annotations
-from typing import TYPE_CHECKING
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase
@@ -9,11 +8,8 @@ from voteit.meeting.roles import ROLE_MODERATOR
 from voteit.meeting.roles import ROLE_PARTICIPANT
 from voteit.meeting.roles import ROLE_POTENTIAL_VOTER
 
-if TYPE_CHECKING:
-    from voteit.core.models import User as UserType
 
-
-User: UserType = get_user_model()
+User = get_user_model()
 
 
 class RolesFieldTests(TestCase):

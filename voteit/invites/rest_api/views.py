@@ -22,6 +22,7 @@ from voteit.core.rest_api.lock import LockCooldownActive
 from voteit.core.rest_api.mixins import StateMachineMixin
 from voteit.core.rest_api.mixins import VerboseAutoPermissionViewSetMixin
 from voteit.core.rest_api.permissions import HasIDProxyAPIKey
+from voteit.core.rest_api.request import AuthenticatedRequest
 from voteit.invites.app.invites.member_id import InviteMemberId
 from voteit.invites.rest_api.lock import invites_lock
 from voteit.invites.models import MeetingInvite
@@ -294,7 +295,7 @@ class MeetingInviteViewSet(
             vd = serializer.validated_data
             meeting = vd["meeting"]
             columns: list[str] = vd["columns"]
-            rows: list[list[str]] = vd["rows"]
+            rows: list[list[str | int | None]] = vd["rows"]
             roles_per_row: list[list[str]] = vd["roles_per_row"]
             dryrun: bool = vd["dryrun"]
 
@@ -524,6 +525,8 @@ class HandleMatchedInvitesViewSet(
     The queryset is scoped to open invites that match the user's own identity —
     no explicit object-level permission check is performed.
     """
+
+    request: AuthenticatedRequest
 
     serializer_class = serializers.MatchedInviteSerializer
 

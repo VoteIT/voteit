@@ -2,6 +2,7 @@ from logging import getLogger
 
 from django.core.exceptions import ValidationError
 from django.db import models
+from typing import TYPE_CHECKING
 from typing import Callable
 from typing import Iterable
 
@@ -15,7 +16,9 @@ logger = getLogger(__name__)
 class RichTextField(models.TextField):
     html_cleaner: Callable[[str], str]
 
-    def __init__(self, html_cleaner: Callable[[str], str] = None, *args, **kwargs):
+    def __init__(
+        self, html_cleaner: Callable[[str], str] | None = None, *args, **kwargs
+    ):
         if html_cleaner is None:
             from voteit.core.utils import strict_clean_html
 
@@ -31,7 +34,13 @@ class RichTextField(models.TextField):
         return cleaned_value
 
 
-class RolesField(models.CharField):
+if TYPE_CHECKING:
+    _RolesFieldBase = models.CharField[Iterable[Role | str], list[str]]
+else:
+    _RolesFieldBase = models.CharField
+
+
+class RolesField(_RolesFieldBase):
     """
     Charfield that only accepts valid roles and stores them as a sorted string.
 

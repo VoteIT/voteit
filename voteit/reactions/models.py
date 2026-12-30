@@ -15,14 +15,13 @@ from rules.contrib.models import RulesModelMixin
 from voteit.core.abcs import AgendaItemContext
 from voteit.core.abcs import MeetingContext
 from voteit.core.fields import RolesField
-from voteit.core.role import Role
 from voteit.core.utils import get_model_by_shortname
 from voteit.meeting.models import Meeting
 from voteit.meeting.models import MeetingRoles
 from voteit.stats.registry import history_log
 
 if TYPE_CHECKING:
-    from django.contrib.auth.models import AbstractUser
+    from voteit.core.models import User
     from voteit.core.models import BaseContent
     from voteit.agenda.models import AgendaItem
 
@@ -49,47 +48,45 @@ def _default_allowed_models():
 )
 class ReactionButton(RulesModelMixin, MeetingContext):
     name = "reaction_button"
-    title: str = models.CharField(verbose_name="Display name", max_length=80)
-    description: str = models.CharField(
+    title = models.CharField(verbose_name="Display name", max_length=80)
+    description = models.CharField(
         verbose_name="Description",
         max_length=100,
         blank=True,
         default="",
     )
-    icon: str = models.CharField(
+    icon = models.CharField(
         verbose_name="Icon name",
         max_length=30,
         default="",
         blank=True,
     )
-    color: str = models.CharField(verbose_name="Color", max_length=15)
-    target: int | None = models.SmallIntegerField(
+    color = models.CharField(verbose_name="Color", max_length=15)
+    target = models.SmallIntegerField(
         verbose_name="Required target", null=True, blank=True
     )
-    meeting: Meeting = models.ForeignKey(
+    meeting = models.ForeignKey(
         Meeting, on_delete=models.CASCADE, related_name="reaction_buttons"
     )
-    order: int = models.PositiveSmallIntegerField(default=0)
-    change_roles: list[Role] = RolesField(
+    order = models.PositiveSmallIntegerField(default=0)
+    change_roles = RolesField(
         role_choices=MeetingRoles.valid_roles.values(), max_length=60
     )
-    list_roles: list[Role] = RolesField(
+    list_roles = RolesField(
         role_choices=MeetingRoles.valid_roles.values(), max_length=60
     )
-    active: bool = models.BooleanField(verbose_name="Is this activated?", default=True)
-    allowed_models: list[str] = ArrayField(
+    active = models.BooleanField(verbose_name="Is this activated?", default=True)
+    allowed_models = ArrayField(
         models.CharField(max_length=20),
         default=_default_allowed_models,
         blank=True,
     )
-    on_presentation: bool = models.BooleanField(
+    on_presentation = models.BooleanField(
         verbose_name="Show in presentation mode", default=False
     )
-    on_vote: bool = models.BooleanField(verbose_name="Show during vote", default=False)
-    vote_template: bool = models.BooleanField(
-        verbose_name="As Vote template", default=False
-    )
-    flag_mode: bool = models.BooleanField(verbose_name="Flag mode?", default=False)
+    on_vote = models.BooleanField(verbose_name="Show during vote", default=False)
+    vote_template = models.BooleanField(verbose_name="As Vote template", default=False)
+    flag_mode = models.BooleanField(verbose_name="Flag mode?", default=False)
 
     class Meta:
         verbose_name = "Reaction button"
@@ -121,7 +118,7 @@ class ReactionButton(RulesModelMixin, MeetingContext):
                 )
         super().save(**kw)
 
-    class Manager(models.Manager):
+    class Manager(models.Manager["ReactionButton"]):
         def counts_for_object(self, obj):
             obj_ct = ContentType.objects.get_for_model(obj)
             return self.get_queryset().annotate(
@@ -135,7 +132,7 @@ class ReactionButton(RulesModelMixin, MeetingContext):
             )
 
     objects = Manager()
-    reactions: models.QuerySet
+    reactions: models.QuerySet[Reaction]
     meeting_id: int
 
     def __str__(self):
@@ -152,16 +149,16 @@ class Reaction(RulesModelMixin, AgendaItemContext, MeetingContext):
     """
 
     name = "reaction"
-    content_type: ContentType = models.ForeignKey(ContentType, on_delete=models.CASCADE)
-    object_id: int = models.PositiveIntegerField()
+    content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE)
+    object_id = models.PositiveIntegerField()
     object: BaseContent = GenericForeignKey()
-    button: ReactionButton = models.ForeignKey(
+    button = models.ForeignKey(
         ReactionButton, on_delete=models.CASCADE, related_name="reactions"
     )
-    user: AbstractUser = models.ForeignKey(
+    user: models.ForeignKey[User] = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE
     )
-    agenda_item: AgendaItem = models.ForeignKey(
+    agenda_item: models.ForeignKey[AgendaItem | None] = models.ForeignKey(
         "agenda.AgendaItem",
         on_delete=models.CASCADE,
         related_name="reactions",
@@ -184,7 +181,6 @@ class Reaction(RulesModelMixin, AgendaItemContext, MeetingContext):
     def __repr__(self):
         return f"{self.button.title} from {self.user}"
 
-    objects: models.Manager
     button_id: int
     agenda_item_id: int | None
     user_id: int

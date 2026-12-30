@@ -38,7 +38,9 @@ from typing_extensions import Annotated
 
 User = get_user_model()
 
-schema_context_vars = ContextVar("schema_context_vars", default=None)
+schema_context_vars: "ContextVar[BaseContext | None]" = ContextVar(
+    "schema_context_vars", default=None
+)
 
 
 def _m_to_s_default():
