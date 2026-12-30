@@ -39,6 +39,7 @@ from voteit.core.rest_api import router
 from voteit.core.rest_api.mixins import VerboseAutoPermissionViewSetMixin
 from voteit.core.rest_api.permissions import HasIDProxyAPIKey
 from voteit.core.rest_api.permissions import IsAuthenticated
+from voteit.core.rest_api.request import AuthenticatedRequest
 from voteit.meeting.utils import active_meetings_by_user
 from voteit.organisation import IDPROXY_PROVIDER
 from voteit.organisation.matching import find_candidates
@@ -522,6 +523,8 @@ class RemovalRequestsViewSet(viewsets.GenericViewSet):
     Users in the manager's organisation who asked to be removed, with what
     removing them would affect. Org managers only.
     """
+
+    request: AuthenticatedRequest  # pyright: ignore[reportIncompatibleVariableOverride]
 
     serializer_class = serializers.RemovalRequestSerializer
     expected_default_http_status = 403

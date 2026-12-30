@@ -31,6 +31,7 @@ from voteit.core.rest_api.filters import ActionAnnotatedDjangoFilterBackend
 from voteit.core.rest_api.mixins import ModelContextMixin
 from voteit.core.removal import cancel_removal_email
 from voteit.core.removal import schedule_removal_email
+from voteit.core.rest_api.request import AuthenticatedRequest
 from voteit.core.rest_api.serializers import AbortRemovalSerializer
 from voteit.core.rest_api.serializers import LogoutSerializer
 from voteit.core.rest_api.serializers import MessageSerializer
@@ -62,6 +63,7 @@ User = get_user_model()
 
 @router.register("users", "users")
 class UserSearchViewSet(ModelContextMixin, viewsets.ReadOnlyModelViewSet):
+    request: AuthenticatedRequest  # pyright: ignore[reportIncompatibleVariableOverride]
     serializer_class = UserSerializer
     filter_backends = (
         ActionAnnotatedDjangoFilterBackend,

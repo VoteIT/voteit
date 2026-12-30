@@ -23,6 +23,7 @@ from voteit.core.anonymise import removed_userid
 from voteit.core.rest_api import router
 from voteit.core.rest_api.mixins import StateMachineMixin
 from voteit.core.rest_api.mixins import VerboseAutoPermissionViewSetMixin
+from voteit.core.rest_api.request import AuthenticatedRequest
 from voteit.meeting.rest_api.filters import ForceMeetingWithRoleFilter
 from voteit.meeting.roles import ROLE_MODERATOR
 from voteit.messaging.channels import UserChannel
@@ -76,6 +77,7 @@ class PollViewSet(VerboseAutoPermissionViewSetMixin, StateMachineMixin, ModelVie
 
 @router.register("electoral-registers", basename="electoral-registers")
 class ElectoralRegisterViewSet(ReadOnlyModelViewSet):
+    request: AuthenticatedRequest  # pyright: ignore[reportIncompatibleVariableOverride]
     serializer_class = serializers.ElectoralRegisterSerializer
     filterset_class = ForceMeetingWithRoleFilter
     # filterset_fields = ("meeting",)
@@ -248,6 +250,7 @@ class ElectoralRegisterPoliciesViewSet(ViewSet):
 
 @router.register("export-electoral-register", basename="export-electoral-register")
 class ExportERViewSet(viewsets.GenericViewSet):
+    request: AuthenticatedRequest  # pyright: ignore[reportIncompatibleVariableOverride]
     model = ElectoralRegister
     serializer_class = serializers.VoterExportSerializer
 
