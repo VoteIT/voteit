@@ -3,7 +3,7 @@ from __future__ import annotations
 from abc import ABC
 from abc import abstractmethod
 from logging import getLogger
-from typing import TYPE_CHECKING, Iterator
+from typing import TYPE_CHECKING, Iterator, cast
 
 from django.db import models
 from pydantic.main import BaseModel
@@ -20,12 +20,17 @@ logger = getLogger(__name__)
 
 
 class SpeakerSystemContext(ABCModel):
-    @property
-    @abstractmethod
-    def speaker_system(self) -> SpeakerListSystem | None:
-        """
-        Return the speaker_system object. It could be a ForeignKey relation or something that gets the object.
-        """
+    # Unannotated for the same reason as the contexts in voteit.core.abcs
+    if TYPE_CHECKING:
+        speaker_system = cast("models.ForeignKey[SpeakerListSystem | None]", None)
+    else:
+
+        @property
+        @abstractmethod
+        def speaker_system(self) -> SpeakerListSystem | None:
+            """
+            Return the speaker_system object. It could be a ForeignKey relation or something that gets the object.
+            """
 
     class Meta:
         abstract = True
