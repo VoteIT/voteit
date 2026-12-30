@@ -83,7 +83,6 @@ class DiscussionPost(
         super().save(**kwargs)
 
     # Annotations
-    objects: models.Manager
     meeting_group_id: None | int
     agenda_item_id: None | int
     author_id: None | int

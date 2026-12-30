@@ -68,4 +68,3 @@ class Note(MeetingContext):
     user_id: int
     meeting_id: int
     proposal_id: int
-    objects: models.Manager

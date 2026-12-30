@@ -48,7 +48,7 @@ class InviteResult:
     existed: int
 
 
-class MeetingInviteManager(models.Manager):
+class MeetingInviteManager(models.Manager["MeetingInvite"]):
     """
     Helper to find invites matching a specific user's data.
     """
@@ -409,8 +409,6 @@ class MeetingGroupAnnotation(models.Model):
     def get_additional_data(self):
         """For auditlog"""
         return self.meeting_group.get_additional_data()
-
-    objects: models.Manager
 
     # Annotations
     meeting_group_id: int

@@ -26,6 +26,10 @@ __all__ = ("AgendaItem", "LastRead")
 from voteit.stats.registry import history_log
 
 if TYPE_CHECKING:
+    from voteit.discussion.models import DiscussionPost
+    from voteit.poll.models import Poll
+    from voteit.proposal.models import Proposal, TextDocument, TextParagraph
+    from voteit.speaker.models import SpeakerList
     from voteit.core.models import User
 
 
@@ -39,7 +43,7 @@ def _latest_created(model: type[models.Model]) -> Subquery:
     )
 
 
-class AgendaItemQuerySet(models.QuerySet):
+class AgendaItemQuerySet(models.QuerySet["AgendaItem"]):
     def with_related_modified(self):
         """Annotate ``related_modified``: when the newest proposal or discussion post was created."""
         from voteit.discussion.models import DiscussionPost
@@ -179,13 +183,13 @@ class AgendaItem(
 
     # Annotations
     meeting_id: int
-    proposals: models.QuerySet
-    polls: models.QuerySet
-    discussions: models.QuerySet
-    last_read_set: models.QuerySet
-    text_documents: models.QuerySet
-    text_paragraphs: models.QuerySet
-    speaker_lists: models.QuerySet
+    proposals: models.QuerySet[Proposal]
+    polls: models.QuerySet[Poll]
+    discussions: models.QuerySet[DiscussionPost]
+    last_read_set: models.QuerySet[LastRead]
+    text_documents: models.QuerySet[TextDocument]
+    text_paragraphs: models.QuerySet[TextParagraph]
+    speaker_lists: models.QuerySet[SpeakerList]
 
 
 class LastRead(AgendaItemContext, MeetingContext):
@@ -226,4 +230,3 @@ class LastRead(AgendaItemContext, MeetingContext):
         super().save(**kwargs)
 
     # Annotations
-    objects: models.Manager

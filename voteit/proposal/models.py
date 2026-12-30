@@ -231,8 +231,7 @@ class TextDocument(RulesModelMixin, AgendaItemContext, MeetingContext):
         self._original_body = self.body
 
     # Annotations
-    objects: models.Manager
-    text_paragraphs: models.QuerySet
+    text_paragraphs: models.QuerySet[TextParagraph]
 
     def __str__(self):
         return self.title and self.title or f"TextDoc({self.pk})"
@@ -315,8 +314,7 @@ class TextParagraph(AgendaItemContext, MeetingContext):
         super().save(**kw)
 
     # Annotations
-    objects: models.Manager
-    proposals: models.QuerySet
+    proposals: models.QuerySet[DiffProposal]
 
 
 @auditlog.register(

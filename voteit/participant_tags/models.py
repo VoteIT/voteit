@@ -23,6 +23,5 @@ class ParticipantTags(MeetingContext):
     class Meta:
         unique_together = (("user", "meeting"),)
 
-    objects: models.Manager
     user_id: int
     meeting_id: int

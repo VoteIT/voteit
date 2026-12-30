@@ -92,5 +92,4 @@ class PNSystem(MeetingContext):
             return f"{self.__class__.__name__} PK:{self.pk}>"
 
     # Annotations
-    numbers: models.QuerySet
-    objects: models.Manager
+    numbers: models.QuerySet[ParticipantNumber]

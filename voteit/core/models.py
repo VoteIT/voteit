@@ -30,9 +30,11 @@ from voteit.core.validators import UserIDValidator
 from voteit.stats.registry import history_log
 
 if TYPE_CHECKING:
+    from voteit.agenda.models import LastRead
+    from voteit.meeting.models import MeetingRoles
     from social_django.models import UserSocialAuth
     from voteit.notes.models import Note
-    from voteit.organisation.models import Organisation
+    from voteit.organisation.models import Organisation, OrganisationRoles
     from voteit.participant_tags.models import ParticipantTags
 
 
@@ -122,10 +124,11 @@ class User(AuditLogMixin, AbstractUser):
     objects = UserManager()
 
     # Annotations
-    last_read_set: models.QuerySet
+    id: int
+    last_read_set: models.QuerySet[LastRead]
     organisation_id: int | None
-    organisation_roles: models.QuerySet
-    meeting_roles: models.QuerySet
+    organisation_roles: models.QuerySet[OrganisationRoles]
+    meeting_roles: models.QuerySet[MeetingRoles]
     meeting_tags: models.QuerySet[ParticipantTags]
     social_auth: models.QuerySet[UserSocialAuth]
     notes: models.QuerySet[Note]
@@ -326,7 +329,6 @@ class Roles(ABCModel):
         return f"{self.__class__.__name__} ({self.pk})"
 
     # annotations
-    objects: models.Manager
 
 
 class BaseContent(RulesModelMixin, ABCModel):
@@ -348,6 +350,8 @@ class BaseContent(RulesModelMixin, ABCModel):
     tags = ArrayField(
         models.CharField(max_length=100), default=list, blank=True, editable=True
     )
+    # Annotations
+    id: int
 
     class Meta:
         abstract = True

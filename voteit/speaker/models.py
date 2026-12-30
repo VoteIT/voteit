@@ -284,8 +284,7 @@ class SpeakerListSystem(
         return self.state == SpeakerSystemStateMachine.active.value
 
     # Type hinting
-    objects: models.Manager
-    speaker_lists: models.QuerySet
+    speaker_lists: models.QuerySet[SpeakerList]
     room: Room
     room_id: int | None
     meeting_id: int | None
@@ -389,7 +388,6 @@ class Speaker(RulesModelMixin, MeetingContext, SpeakerSystemContext):
         return f"Speaker id {self.pk}"
 
     # Type hinting
-    objects: models.Manager
     user_id: int
     speaker_list_id: int
 
@@ -560,7 +558,6 @@ class SpeakerList(
     meeting_id: int
     room_id: int
     agenda_item_id: int | None
-    objects: models.Manager
     speaker_items: models.QuerySet[Speaker]
     # Accessing will raise ObjectNotFound if None, so use is_active_list
     active_in_system: SpeakerListSystem | None

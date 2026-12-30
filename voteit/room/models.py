@@ -137,7 +137,6 @@ class Room(RulesModelMixin, SpeakerSystemContext, MeetingContext):
     sls: SpeakerListSystem | None
     poll_id: int | None
     highlighted_proposals: RelatedManager[HighlightProposal]
-    objects: models.Manager
 
 
 class HighlightProposal(models.Model):
@@ -170,7 +169,6 @@ class HighlightProposal(models.Model):
         super().save(**kwargs)
 
     # annotations
-    objects: models.Manager
     proposal_id: int
     room_id: int
     order: int

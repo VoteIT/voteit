@@ -2,7 +2,6 @@ from __future__ import annotations
 from logging import getLogger
 
 from auditlog.registry import auditlog
-from django.db import models
 from django.utils.translation import gettext_lazy as _
 from typing import TYPE_CHECKING
 
@@ -40,5 +39,3 @@ class AutomaticAccess(AccessPolicy):
     def assign(self, user: User):
         if self.roles_given:
             self.meeting.add_roles(user, *self.roles_given)
-
-    objects: models.Manager

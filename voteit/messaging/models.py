@@ -32,7 +32,7 @@ NORMAL_CLOSE_CODES = (
 )
 
 
-class ConnectionQuerySet(models.QuerySet):
+class ConnectionQuerySet(models.QuerySet["Connection"]):
     def open(self):
         """Connections that have not reported a close code yet."""
         return self.filter(code__isnull=True)

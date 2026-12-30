@@ -109,9 +109,6 @@ class Component(RulesModelMixin, ABCModel):
     def disable(self):
         self.enabled = False
 
-    # Type annotations - relations
-    objects: models.Manager
-
     def __repr__(self):
         return f"<{self.__class__.__name__}: {self.component_name}>"
 

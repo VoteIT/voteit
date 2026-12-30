@@ -118,7 +118,7 @@ class ReactionButton(RulesModelMixin, MeetingContext):
                 )
         super().save(**kw)
 
-    class Manager(models.Manager):
+    class Manager(models.Manager["ReactionButton"]):
         def counts_for_object(self, obj):
             obj_ct = ContentType.objects.get_for_model(obj)
             return self.get_queryset().annotate(
@@ -132,7 +132,7 @@ class ReactionButton(RulesModelMixin, MeetingContext):
             )
 
     objects = Manager()
-    reactions: models.QuerySet
+    reactions: models.QuerySet[Reaction]
     meeting_id: int
 
     def __str__(self):
@@ -181,7 +181,6 @@ class Reaction(RulesModelMixin, AgendaItemContext, MeetingContext):
     def __repr__(self):
         return f"{self.button.title} from {self.user}"
 
-    objects: models.Manager
     button_id: int
     agenda_item_id: int | None
     user_id: int

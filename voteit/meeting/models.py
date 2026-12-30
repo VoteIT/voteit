@@ -31,7 +31,12 @@ from voteit.poll.utils import (
 from voteit.stats.registry import history_log
 
 if TYPE_CHECKING:
-    from voteit.invites.models import RelatedMeetingInviteManager
+    from voteit.agenda.models import AgendaItemQuerySet, LastRead
+    from voteit.reactions.models import ReactionButton
+    from voteit.invites.models import (
+        MeetingGroupAnnotation,
+        RelatedMeetingInviteManager,
+    )
     from voteit.core.models import User
     from voteit.access_policy.models import AccessPolicy
     from voteit.active.models import ActiveUser
@@ -41,7 +46,7 @@ if TYPE_CHECKING:
     from voteit.participant_number.models import PNSystem
     from voteit.participant_tags.models import ParticipantTags
     from voteit.poll.abcs import ElectoralRegisterPolicy, VoteTransferPolicy
-    from voteit.poll.models import ElectoralRegister, VoteTransfer
+    from voteit.poll.models import ElectoralRegister, Poll, VoteTransfer
     from voteit.proposal.models import Proposal
     from voteit.room.models import Room
     from voteit.speaker.models import SpeakerListSystem
@@ -342,7 +347,7 @@ class Meeting(
         if send_er_changed:
             self.signal_er_policy_changed()
 
-    class QuerySet(models.QuerySet):
+    class QuerySet(models.QuerySet["Meeting"]):
         def for_user(self, user: User):
             if user.organisation_id is None:
                 return self.none()
@@ -357,7 +362,7 @@ class Meeting(
                     | models.Q(public=True)
                 ).distinct()
 
-    class Manager(models.Manager):
+    class Manager(models.Manager["Meeting"]):
         def get_queryset(self):
             return Meeting.QuerySet(self.model, using=self._db)
 
@@ -366,14 +371,14 @@ class Meeting(
 
     objects = Manager()
     organisation_id: int
-    groups: models.QuerySet
+    groups: models.QuerySet[MeetingGroup]
     invites: RelatedMeetingInviteManager
-    electoral_registers: models.QuerySet
-    agenda_items: models.QuerySet
-    last_read_set: models.QuerySet
+    electoral_registers: models.QuerySet[ElectoralRegister]
+    agenda_items: AgendaItemQuerySet
+    last_read_set: models.QuerySet[LastRead]
     pn_system: PNSystem | None
-    polls: models.QuerySet
-    reaction_buttons: models.QuerySet
+    polls: models.QuerySet[Poll]
+    reaction_buttons: models.QuerySet[ReactionButton]
     speaker_systems: models.QuerySet[SpeakerListSystem]
     components: models.QuerySet[MeetingComponent]
     roles: models.QuerySet[MeetingRoles]
@@ -478,6 +483,7 @@ class MeetingGroup(BaseContent, MeetingContext):
     discussions: models.QuerySet[DiscussionPost]
     memberships: models.QuerySet[GroupMembership]
     delegations_from: models.QuerySet[MeetingGroup]
+    invite_annotations: models.QuerySet[MeetingGroupAnnotation]
     objects: models.Manager[MeetingGroup]
 
     # Annotations
@@ -552,6 +558,7 @@ class GroupRole(MeetingContext):
         return self.title
 
     # Annotations
+    id: int
     objects: models.Manager[GroupRole]
 
 

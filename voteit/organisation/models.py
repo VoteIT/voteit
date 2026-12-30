@@ -200,9 +200,8 @@ class Organisation(BaseContent, RoleContextMixin, OrganisationContext):
         return self.providers.get(provider_id=provider_id)
 
     # Type annotations
-    objects: models.Manager
-    tos: models.QuerySet
-    users: models.QuerySet
+    tos: models.QuerySet[TermsOfService]
+    users: models.QuerySet[User]
     meetings: models.QuerySet[Meeting]
     components: models.QuerySet[OrganisationComponent]
     roles: models.QuerySet[OrganisationRoles]
@@ -320,7 +319,6 @@ class OAuth2Provider(OrganisationContext):
         return f"OAuth2Provider {self.title}"
 
     # Type annotations
-    objects: models.Manager
 
 
 @auditlog.register(
@@ -402,7 +400,6 @@ class TermsOfService(OrganisationContext):
         return f"ToS {self.version:%Y-%m-%d %H:%M} ({self.organisation_id})"
 
     # Type annotations
-    objects: models.Manager
 
     # Annotations
     organisation_id: int
@@ -429,9 +426,6 @@ class UserAccept(models.Model):
         return f"Accept for {self.user} at {self.accepted:%Y-%m-%d %H:%M}"
 
     __repr__ = __str__
-
-    # Type annotations
-    objects: models.Manager
 
 
 def _social_auth_additional_data(self) -> dict:

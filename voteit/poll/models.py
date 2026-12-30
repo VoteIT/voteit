@@ -142,12 +142,12 @@ class ElectoralRegister(RulesModelMixin, MeetingContext):
         self._allow_voter_data_write = False
         super().save(**kw)
 
-    class QuerySet(models.QuerySet):
+    class QuerySet(models.QuerySet["ElectoralRegister"]):
         def for_user(self, user: User):
             # Note: This returns _all_ ERs from any meeting where a user is a participant!
             return self.filter(meeting__participants=user).distinct()
 
-    class Manager(models.Manager):
+    class Manager(models.Manager["ElectoralRegister"]):
         def get_queryset(self):
             return ElectoralRegister.QuerySet(self.model, using=self._db)
 
@@ -155,7 +155,7 @@ class ElectoralRegister(RulesModelMixin, MeetingContext):
             return self.get_queryset().for_user(user)
 
     objects = Manager()
-    polls: models.QuerySet
+    polls: models.QuerySet[Poll]
     meeting_id: int | None
 
     def __str__(self):
@@ -474,8 +474,8 @@ class Poll(BaseContent, MeetingContext, AgendaItemContext, StateMachineModelMixi
         return self.state in PollStateMachine.finished_states
 
     # Annotations
-    objects: models.Manager
-    votes: models.QuerySet
+    votes: VoteQuerySet
+    electoral_register_id: int | None
     meeting_id: int | None
     agenda_item_id: int | None
 
@@ -492,7 +492,7 @@ VOTE_CLEARABLE_POLL_STATES = frozenset(
 )
 
 
-class VoteQuerySet(models.QuerySet):
+class VoteQuerySet(models.QuerySet["Vote"]):
     def cleared(self) -> VoteQuerySet:
         return self.filter(vote_data__isnull=True, abstain=False)
 
@@ -659,7 +659,6 @@ class VoteTransfer(MeetingContext, RulesModelMixin):
             )
         return super().save(**kwargs)
 
-    objects: models.Manager
     meeting_id: int
     source_id: int
     target_id: int
